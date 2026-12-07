@@ -40,8 +40,8 @@ VERSION="$VERSION"
 VERSION_ID="$VERSION_ID"
 ANSI_COLOR="38:2:252:186:3;1;49"
 ANSI_COLOR_REVERSE="48;2;252;186;3;1;30"
-DEFAULT_HOSTNAME="particle-????-????"
-HOME_URL="https://github.com/systemd/morfeos/"
+DEFAULT_HOSTNAME="morfeos-????-????"
+HOME_URL="https://github.com/M0Rf30/morfeos/"
 EOF
 
     cat >/usr/lib/issue <<EOF

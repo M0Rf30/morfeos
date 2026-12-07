@@ -1,0 +1,15 @@
+[Transfer]
+ProtectVersion=%A
+
+[Source]
+Type=url-file
+Path=https://github.com/M0Rf30/morfeos/releases/latest/download/
+MatchPattern=MorfeOS_@v_%a.usr-%a.@u.raw.zst
+
+[Target]
+Type=partition
+Path=auto
+MatchPattern=MorfeOS_@v
+MatchPartitionType=usr
+PartitionFlags=0
+ReadOnly=1

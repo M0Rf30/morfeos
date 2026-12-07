@@ -1,0 +1,44 @@
+#!/bin/bash
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Publish the image in mkosi.output as a GitHub release of M0Rf30/morfeos.
+# systemd-sysupdate on installed systems reads SHA256SUMS(.gpg) and the files
+# it lists from releases/latest/download/ (mkosi.profiles/github-sysupdate).
+#
+# Usage: tools/release.sh              stage and publish
+#        tools/release.sh --stage DIR  only stage the release files into DIR
+# MORFEOS_GPG_KEY overrides the signing key.
+set -euo pipefail
+
+repo=M0Rf30/morfeos
+key=${MORFEOS_GPG_KEY:-9E5FD4B28B4A14A4}
+
+if [[ ${1:-} == --stage ]]; then
+    dist=$(realpath "${2:?--stage needs a directory}")
+    mkdir -p "$dist"
+    publish=0
+else
+    dist=$(mktemp -d)
+    trap 'rm -rf "$dist"' EXIT
+    publish=1
+fi
+
+cd "$(dirname "$0")/../mkosi.output"
+
+efi=$(ls MorfeOS_*_x86-64.efi)
+version=${efi#MorfeOS_}
+version=${version%_x86-64.efi}
+
+cp "$efi" "$dist/"
+for f in MorfeOS_"${version}"_x86-64.usr-x86-64*.raw MorfeOS_"${version}"_x86-64.raw; do
+    zstd -q -f -T0 -19 "$f" -o "$dist/$f.zst"
+done
+
+cd "$dist"
+sha256sum -- MorfeOS_* >SHA256SUMS
+gpg --batch --yes --local-user "$key" --detach-sign --output SHA256SUMS.gpg SHA256SUMS
+
+if ((publish)); then
+    gh release create "$version" --repo "$repo" --title "MorfeOS $version" \
+        --notes "Install: write MorfeOS_${version}_x86-64.raw (zstd-decompressed) to a disk. Installed systems update via systemd-sysupdate." \
+        -- *
+fi

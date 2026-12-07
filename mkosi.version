@@ -1,0 +1,4 @@
+#!/bin/sh
+# Image version as seen by systemd-sysupdate: build time in UTC, so newer
+# builds always compare higher.
+date -u +%Y%m%d.%H%M
