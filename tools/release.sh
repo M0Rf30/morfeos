@@ -10,7 +10,7 @@
 set -euo pipefail
 
 repo=M0Rf30/morfeos
-key=${MORFEOS_GPG_KEY:-9E5FD4B28B4A14A4}
+key=${MORFEOS_GPG_KEY:-00F81ADD3C72F2A5CD5C6E04698A9BA7320AF878}
 
 if [[ ${1:-} == --stage ]]; then
     dist=$(realpath "${2:?--stage needs a directory}")

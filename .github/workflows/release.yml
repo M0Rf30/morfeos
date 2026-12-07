@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Build the image and publish it as a GitHub release for systemd-sysupdate.
+name: release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache /usr/local/share/boost /usr/share/swift
+          sudo docker image prune --all --force
+          df -h /
+
+      - uses: actions/checkout@v4
+
+      - uses: systemd/mkosi@9bb5d145c8d8df700c0455c234fa8d51c1fab1ea # v27.1
+
+      # Packages not in any pacman repo, built from M0Rf30/PKGBUILD.
+      - name: Build local packages
+        run: |
+          mkdir -p "$RUNNER_TEMP/pkgs"
+          git clone --depth 1 https://github.com/M0Rf30/PKGBUILD "$RUNNER_TEMP/PKGBUILD"
+          docker run --rm -v "$RUNNER_TEMP/PKGBUILD:/src" -v "$RUNNER_TEMP/pkgs:/out" \
+            archlinux:base-devel bash -euxc '
+              pacman -Syu --noconfirm --needed git
+              useradd -m build
+              echo "build ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/build
+              chown -R build /src /out
+              for p in aulos-bin mandara-bin skwir-bin rayfish-bin; do
+                su build -c "cd /src/$p && PKGDEST=/out makepkg -s --noconfirm"
+              done'
+          ls "$RUNNER_TEMP/pkgs"
+
+      - name: Signing keys
+        env:
+          MKOSI_KEY: ${{ secrets.MKOSI_KEY }}
+          MKOSI_CRT: ${{ secrets.MKOSI_CRT }}
+          RELEASE_GPG_KEY: ${{ secrets.RELEASE_GPG_KEY }}
+        run: |
+          umask 077
+          printf '%s\n' "$MKOSI_KEY" > mkosi.key
+          printf '%s\n' "$MKOSI_CRT" > mkosi.crt
+          printf '%s\n' "$RELEASE_GPG_KEY" | gpg --batch --import
+
+      - name: Build image
+        run: mkosi -f --package-directory="$RUNNER_TEMP/pkgs" build
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/release.sh
