@@ -29,7 +29,9 @@ version=${efi#MorfeOS_}
 version=${version%_x86-64.efi}
 
 cp "$efi" "$dist/"
-for f in MorfeOS_"${version}"_x86-64.usr-x86-64*.raw MorfeOS_"${version}"_x86-64.raw; do
+# Only what sysupdate needs: the full disk image compresses to more than
+# GitHub's 2 GiB per-asset limit. Install from a local build instead.
+for f in MorfeOS_"${version}"_x86-64.usr-x86-64*.raw; do
     zstd -q -f -T0 -19 "$f" -o "$dist/$f.zst"
 done
 
@@ -39,6 +41,6 @@ gpg --batch --yes --local-user "$key" --detach-sign --output SHA256SUMS.gpg SHA2
 
 if ((publish)); then
     gh release create "$version" --repo "$repo" --title "MorfeOS $version" \
-        --notes "Install: write MorfeOS_${version}_x86-64.raw (zstd-decompressed) to a disk. Installed systems update via systemd-sysupdate." \
+        --notes "Update payload for systemd-sysupdate on installed MorfeOS systems." \
         -- *
 fi
