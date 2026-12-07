@@ -1,0 +1,47 @@
+#!/bin/bash
+# SPDX-License-Identifier: LGPL-2.1-or-later
+set -e
+
+# Declarative equivalent of `mandara greeter install` + `keyring-unlock`: those
+# copy the binary to /usr/local and edit files in place, which an image can't
+# keep. greetd runs the packaged binary directly.
+cat >/etc/greetd/config.toml <<'EOF'
+[terminal]
+vt = 1
+
+[default_session]
+command = "cage -s -m last -- /usr/bin/mandara greeter"
+user = "greeter"
+EOF
+
+mkdir -p /etc/mandara /usr/share/mandara/login/videos /usr/share/mandara/login/backgrounds
+cat >/etc/mandara/greeter.toml <<'EOF'
+[session]
+default = "niri"
+EOF
+
+# Unlock GNOME Keyring with the login password. The base postinst already moved
+# /etc/pam.d to /usr/lib/pam.d.
+cat >>/usr/lib/pam.d/greetd <<'EOF'
+auth       optional     pam_gnome_keyring.so
+session    optional     pam_gnome_keyring.so auto_start
+EOF
+
+# New users get niri's default config hooked into Mandara the way
+# `mandara setup --compositor niri --autostart --fix-conflicts` does it (waybar
+# and the fuzzel bind retired, one include line), generated here so it matches
+# the niri and Mandara versions in the image. The include is made relative so
+# the skeleton works for every home; Mandara recognises it and leaves it alone.
+home=$(mktemp -d)
+mkdir -p "$home/.config/niri"
+cp /usr/share/doc/niri/default-config.kdl "$home/.config/niri/config.kdl"
+HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_DATA_HOME="$home/.local/share" XDG_STATE_HOME="$home/.local/state" \
+    mandara setup --compositor niri --autostart --fix-conflicts >/dev/null
+sed --in-place "s|\"$home/.config/mandara/generated/niri.kdl\"|\"../mandara/generated/niri.kdl\"|" "$home/.config/niri/config.kdl"
+grep --quiet '^include optional=true "../mandara/generated/niri.kdl"$' "$home/.config/niri/config.kdl"
+niri validate --config "$home/.config/niri/config.kdl"
+
+mkdir -p /etc/skel/.config/niri /etc/skel/.config/mandara/generated
+cp "$home/.config/niri/config.kdl" /etc/skel/.config/niri/config.kdl
+cp "$home/.config/mandara/generated/niri.kdl" /etc/skel/.config/mandara/generated/niri.kdl
+rm -rf "$home"
