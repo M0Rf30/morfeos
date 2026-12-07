@@ -20,11 +20,37 @@ cat >/etc/mandara/greeter.toml <<'EOF'
 default = "niri"
 EOF
 
-# Unlock GNOME Keyring with the login password. The base postinst already moved
-# /etc/pam.d to /usr/lib/pam.d.
+# Unlock the oo7 keyring with the login password, and re-encrypt it when the
+# password changes. The base postinst already moved /etc/pam.d to /usr/lib/pam.d.
 cat >>/usr/lib/pam.d/greetd <<'EOF'
-auth       optional     pam_gnome_keyring.so
-session    optional     pam_gnome_keyring.so auto_start
+auth       optional     pam_oo7.so
+password   optional     pam_oo7.so
+session    optional     pam_oo7.so auto_start
+EOF
+
+# niri's own niri-portals.conf asks for the GTK-based gnome and gtk backends.
+# Route everything to the Rust ones instead; Notification falls back to the
+# org.freedesktop.Notifications daemon, which is Mandara.
+mkdir -p /etc/xdg-desktop-portal
+cat >/etc/xdg-desktop-portal/niri-portals.conf <<'EOF'
+[preferred]
+default=cosmic;
+org.freedesktop.impl.portal.Secret=oo7-portal;
+EOF
+
+# bluez has no drop-in directory: edit the packaged main.conf in place so new
+# upstream options keep their defaults. Fail the build if the defaults moved.
+sed --in-place \
+    -e 's/^#PairableTimeout = 0$/PairableTimeout = 60/' \
+    -e 's/^#FastConnectable = false$/FastConnectable = true/' \
+    /etc/bluetooth/main.conf
+grep --quiet '^PairableTimeout = 60$' /etc/bluetooth/main.conf
+grep --quiet '^FastConnectable = true$' /etc/bluetooth/main.conf
+
+# skwir opens folders.
+cat >/etc/xdg/mimeapps.list <<'EOF'
+[Default Applications]
+inode/directory=org.skwir.skwir.desktop
 EOF
 
 # New users get niri's default config hooked into Mandara the way
@@ -34,7 +60,9 @@ EOF
 # the skeleton works for every home; Mandara recognises it and leaves it alone.
 home=$(mktemp -d)
 mkdir -p "$home/.config/niri"
-cp /usr/share/doc/niri/default-config.kdl "$home/.config/niri/config.kdl"
+sed 's|"Open a Terminal: alacritty" { spawn "alacritty"; }|"Open a Terminal: kitty" { spawn "kitty"; }|' \
+    /usr/share/doc/niri/default-config.kdl >"$home/.config/niri/config.kdl"
+grep --quiet 'spawn "kitty"' "$home/.config/niri/config.kdl"
 HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_DATA_HOME="$home/.local/share" XDG_STATE_HOME="$home/.local/state" \
     mandara setup --compositor niri --autostart --fix-conflicts >/dev/null
 sed --in-place "s|\"$home/.config/mandara/generated/niri.kdl\"|\"../mandara/generated/niri.kdl\"|" "$home/.config/niri/config.kdl"
@@ -45,3 +73,16 @@ mkdir -p /etc/skel/.config/niri /etc/skel/.config/mandara/generated
 cp "$home/.config/niri/config.kdl" /etc/skel/.config/niri/config.kdl
 cp "$home/.config/mandara/generated/niri.kdl" /etc/skel/.config/mandara/generated/niri.kdl
 rm -rf "$home"
+
+# Only the keys that differ from Mandara's defaults; it fills in the rest.
+cat >/etc/skel/.config/mandara/config.toml <<'EOF'
+[apps]
+terminal = "kitty"
+file_manager = "skwir"
+
+[dock]
+pinned = ["@launcher", "org.skwir.skwir", "kitty", "dev.zed.Zed", "io.github.m0rf30.Aulos"]
+
+[wallpaper]
+directory = "/usr/share/backgrounds/archlinux"
+EOF

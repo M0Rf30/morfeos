@@ -2,3 +2,13 @@
 
 # Mandara Login runs as greetd's greeter.
 enable greetd.service
+
+# Mandara's bluetooth panel talks to bluez.
+enable bluetooth.service
+
+# kmscon instead of agetty on the text VTs: enabling it aliases autovt@.service,
+# which logind starts on VT switch. tty2, not its default tty1: that is greetd's.
+# getty@ must be disabled or its own autovt@ alias wins; kmsconvt@ still falls
+# back to it via OnFailure=.
+disable getty@.service
+enable kmsconvt@.service tty2

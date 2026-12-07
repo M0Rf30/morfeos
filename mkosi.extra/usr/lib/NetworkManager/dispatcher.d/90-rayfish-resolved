@@ -1,0 +1,5 @@
+#!/bin/sh
+# rayfish's mesh DNS is plaintext and must not become the default route.
+[ "$1" = rayfish0 ] && [ "$2" = up ] || exit 0
+resolvectl dnsovertls rayfish0 no
+resolvectl default-route rayfish0 no

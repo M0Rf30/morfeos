@@ -10,6 +10,11 @@ enable systemd-resolved.service
 # NetworkManager.
 enable NetworkManager.service
 enable NetworkManager-wait-online.service
+# NetworkManager's Wi-Fi backend (wifi.backend=iwd).
+enable iwd.service
+
+# Host firewall from /etc/nftables.conf.
+enable nftables.service
 
 # These are not enabled by default in the default systemd preset.
 enable systemd-timesyncd.service
