@@ -3,6 +3,7 @@
     "uid": 1000,
     "gid": 1000,
     "disposition": "regular",
+    "shell": "/usr/bin/fish",
     "enforcePasswordPolicy": false,
     "memberOf": [
         "sudo",

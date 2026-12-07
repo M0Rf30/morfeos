@@ -1,0 +1,185 @@
+setupVersion: 3
+modelRoles:
+  default: anthropic/claude-opus-5-5
+  slow: anthropic/claude-sonnet-5-5
+  plan: anthropic/claude-sonnet-5-5
+  task: anthropic/claude-sonnet-5-5:auto
+  smol: anthropic/claude-haiku-5-5
+  designer: anthropic/claude-sonnet-5-5
+  commit: anthropic/claude-haiku-5-5
+  vision: anthropic/claude-sonnet-5-5
+  oracle: anthropic/claude-sonnet-5-5
+  reviewer: anthropic/claude-sonnet-5-5
+  advisor: anthropic/claude-sonnet-5-5
+  web: web/exa
+  speech: local/phonon-31m
+display:
+  shimmer: classic
+  showTokenUsage: true
+defaultThinkingLevel: auto
+theme:
+  dark: titanium
+symbolPreset: nerd
+statusLine:
+  preset: nerd
+  separator: powerline
+  transparent: true
+renderMermaid:
+  enabled: true
+checkpoint:
+  enabled: true
+github:
+  enabled: true
+mcp:
+  notifications: true
+memory:
+  backend: mnemopi
+mnemopi:
+  scoping: per-project-tagged
+  embeddingModel: models/gemini-embedding-2
+  embeddingApiUrl: https://generativelanguage.googleapis.com/v1beta/openai/
+  llmMode: smol
+task:
+  showResolvedModelBadge: true
+  agentModelOverrides:
+    cavecrew-investigator: anthropic/claude-haiku-5-5
+    cavecrew-reviewer: anthropic/claude-haiku-5-5
+    cavecrew-builder: anthropic/claude-haiku-5-5
+    scout: anthropic/claude-haiku-5-5
+    sonic: anthropic/claude-haiku-5-5
+    security-reviewer: anthropic/claude-sonnet-5-5
+  eager: preferred
+  enableLsp: true
+  isolation:
+    commits: generic
+    enabled: true
+    merge: patch
+  agentCompactionThresholdOverrides:
+    task: 200000
+edit:
+  mode: hashline
+  modelVariants:
+    sonnet-5-5: replace
+    opus-5-5: replace
+marketplace:
+  autoUpdate: auto
+stt:
+  enabled: false
+  language: en
+  submitTrigger: release-complete
+tts:
+  enabled: false
+disabledExtensions:
+  - skill:pi-agent-rust
+  - context-file:user:CLAUDE.md
+commands:
+  enableClaudeUser: false
+  enableClaudeProject: false
+  enableOpencodeUser: false
+  enableOpencodeProject: false
+providers:
+  fetch: native
+secrets:
+  enabled: on
+bashInterceptor:
+  enabled: true
+  patterns:
+    - pattern: ^\s*sed\s+(-i|--in-place)
+      tool: edit
+      message: "Use the `edit` tool instead of sed -i. It provides diff preview and fuzzy matching."
+    - pattern: "^\\s*perl\\s+.*-[pn]?i"
+      tool: edit
+      message: "Use the `edit` tool instead of perl -i. It provides diff preview and fuzzy matching."
+    - pattern: ^\s*awk\s+.*-i\s+inplace
+      tool: edit
+      message: "Use the `edit` tool instead of awk -i inplace. It provides diff preview and fuzzy matching."
+    - pattern: "^\\s*(echo|printf|cat\\s*<<)\\s+(?:(?:[^\"'>]|\"[^\"]*\"|'[^']*')|(?<!\\|)>{1,2}\\|?\\s*(?:\"/dev/(?:null|tty|stdout|stderr)\"|'/dev/(?:null|tty|stdout|stderr)'|/dev/(?:null|tty|stdout|stderr))(?:[\\s;&|]|$))*(?<!\\|)>{1,2}\\|?\\s*(?!(?:\"/dev/(?:null|tty|stdout|stderr)\"|'/dev/(?:null|tty|stdout|stderr)'|/dev/(?:null|tty|stdout|stderr))(?:[\\s;&|]|$))[$\\w./~\"'-]"
+      tool: write
+      message: "Use the `write` tool instead of echo/cat redirection. It handles encoding and provides confirmation."
+    - pattern: ^\s*nohup\s+|(?<!&)\&\s*$
+      tool: bash
+      message: "Use `bash` with `name` instead of nohup or background shell syntax so the service stays observable and managed."
+    - pattern: ^\s*(?:(?:bun|npm|pnpm|yarn)\s+(?:run\s+)?(?:dev|start)(?:\s|$)|(?:vite|next\s+dev|nuxt\s+dev|nodemon|lldb|gdb|tail\s+-f)(?:\s|$)|docker\s+compose\s+up(?!.*(?:\s-d(?:\s|$)|--detach))(?:\s|$))
+      tool: bash
+      message: "Use `bash` with `name` for services, watchers, and debuggers; inspect with `read proc://<name>`."
+    - pattern: ^\s*(?:(?:bun|npm|pnpm|yarn)\s+(?:run\s+)?\S+|cargo\s+watch|watchexec|pytest|vitest|jest|tsc)(?:.|\n)*(?:--watch|-w)(?:\s|$)
+      tool: bash
+      message: "Use `bash` with `name` for watch mode so its output, input, and lifecycle stay managed."
+tools: {}
+async:
+  enabled: true
+bash:
+  gitGuard: true
+  autoBackground:
+    enabled: true
+steeringMode: one-at-a-time
+loop:
+  mode: prompt
+doubleEscapeAction: none
+treeFilterMode: default
+browser:
+  screenshotDir: ~/Pictures
+shellMinimizer:
+  sourceOutlineLevel: default
+dev:
+  autoqaConsent: denied
+autolearn:
+  enabled: true
+hideThinkingBlock: false
+speech:
+  enabled: false
+contextPromotion:
+  enabled: false
+tui:
+  textSizing: true
+terminal:
+  showProgress: false
+startup:
+  changelogMode: summary
+isolation:
+  backend: auto
+prewalk:
+  enabled: false
+retry:
+  fallbackChains:
+    anthropic/claude-sonnet-5-5:
+      - anthropic/claude-sonnet-5-5
+      - anthropic/claude-haiku-5-5
+      - deepseek/deepseek-v4-pro
+      - deepseek/deepseek-v4-flash
+    anthropic/claude-haiku-5-5:
+      - anthropic/claude-sonnet-5-5
+      - anthropic/claude-sonnet-5-5
+      - deepseek/deepseek-v4-flash
+      - deepseek/deepseek-v4-pro
+    anthropic/*:
+      - deepseek/deepseek-v4-pro
+      - deepseek/deepseek-v4-flash
+    web:
+      - web/perplexity
+      - web/brave
+      - web/duckduckgo
+    speech: []
+  fallbackOn: usage-limit
+  waitForUsageReset: true
+  modelFallback: false
+codexResets:
+  autoRedeem5h: "no"
+  autoRedeemWeekly: "no"
+claudeResets:
+  autoRedeem5h: "no"
+  autoRedeemWeekly: "no"
+lsp:
+  diagnosticsOnEdit: true
+disabledProviders:
+  - ollama
+  - lm-studio
+compaction:
+  thresholdTokens: 300000
+skillful: false
+astGrep:
+  enabled: true
+security:
+  enabled: true
+update:
+  auto: true

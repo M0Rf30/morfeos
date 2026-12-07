@@ -1,0 +1,6 @@
+providers:
+  llama.cpp:
+    api: openai-completions
+    baseUrl: http://127.0.0.1:8080
+    discovery:
+      type: llama.cpp
