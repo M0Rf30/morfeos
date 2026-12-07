@@ -22,8 +22,6 @@ jobs:
 
       - uses: actions/checkout@v4
 
-      - uses: systemd/mkosi@9bb5d145c8d8df700c0455c234fa8d51c1fab1ea # v27.1
-
       # Packages not in any pacman repo, built from M0Rf30/PKGBUILD.
       - name: Build local packages
         run: |
@@ -39,6 +37,9 @@ jobs:
                 su build -c "cd /src/$p && PKGDEST=/out makepkg -s --noconfirm"
               done'
           ls "$RUNNER_TEMP/pkgs"
+
+      # After docker: this action removes AppArmor, which docker run then needs.
+      - uses: systemd/mkosi@9bb5d145c8d8df700c0455c234fa8d51c1fab1ea # v27.1
 
       - name: Signing keys
         env:
