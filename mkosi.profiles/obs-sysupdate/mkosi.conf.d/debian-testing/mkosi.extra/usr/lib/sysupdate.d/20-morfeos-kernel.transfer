@@ -1,0 +1,19 @@
+[Transfer]
+ProtectVersion=%A
+
+[Source]
+Type=url-file
+Path=https://download.opensuse.org/repositories/system:/systemd/debian_testing_images/
+MatchPattern=MorfeOS_@v_%a.efi
+
+[Target]
+Type=regular-file
+Path=/EFI/Linux
+PathRelativeTo=boot
+MatchPattern=MorfeOS_@v_%a+@l-@d.efi \
+  MorfeOS_@v_%a+@l.efi \
+  MorfeOS_@v_%a.efi
+Mode=0644
+TriesLeft=3
+TriesDone=0
+InstancesMax=2

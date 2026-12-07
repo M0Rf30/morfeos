@@ -1,0 +1,18 @@
+{
+    "userName": "morfeos",
+    "uid": 1000,
+    "gid": 1000,
+    "disposition": "regular",
+    "enforcePasswordPolicy": false,
+    "memberOf": [
+        "sudo",
+        "wheel",
+        "systemd-journal"
+    ],
+    "secret": {
+        "password": ["morfeos"]
+    },
+    "privileged": {
+        "hashedPassword": ["$1$idWouTQ8$uv0yG3L/TTG8IYm1mO/kg1"]
+    }
+}
