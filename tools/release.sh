@@ -16,13 +16,17 @@ if [[ ${1:-} == --stage ]]; then
     dist=$(realpath "${2:?--stage needs a directory}")
     mkdir -p "$dist"
     publish=0
-else
-    dist=$(mktemp -d)
-    trap 'rm -rf "$dist"' EXIT
-    publish=1
 fi
 
 cd "$(dirname "$0")/../mkosi.output"
+
+if [[ -z ${dist:-} ]]; then
+    # On disk next to the image: the payload is ~4 GiB, more than a tmpfs /tmp
+    # typically allows.
+    dist=$(mktemp -d -p "$PWD" release.XXXXXX)
+    trap 'rm -rf "$dist"' EXIT
+    publish=1
+fi
 
 efi=$(ls MorfeOS_*_x86-64.efi)
 version=${efi#MorfeOS_}
