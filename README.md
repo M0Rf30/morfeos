@@ -32,9 +32,9 @@ Images are versioned by UTC build time (`YYYYMMDD.HHMM`, see `mkosi.version`).
 To boot an existing build again, pin its version:
 `mkosi --image-version=<version> vm`.
 
-Packages that aren't in any pacman repository (aulos, mandara, skwir, rayfish)
-are built from [M0Rf30/PKGBUILD](https://github.com/M0Rf30/PKGBUILD) and passed
-with `--package-directory=<dir>`.
+aulos, mandara, skwir and rayfish come from the
+[home:M0Rf30](https://build.opensuse.org/project/show/home:M0Rf30) OBS repository,
+built from [M0Rf30/PKGBUILD](https://github.com/M0Rf30/PKGBUILD).
 
 ## Releases and updates
 

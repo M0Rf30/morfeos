@@ -22,23 +22,6 @@ jobs:
 
       - uses: actions/checkout@v4
 
-      # Packages not in any pacman repo, built from M0Rf30/PKGBUILD.
-      - name: Build local packages
-        run: |
-          mkdir -p "$RUNNER_TEMP/pkgs"
-          git clone --depth 1 https://github.com/M0Rf30/PKGBUILD "$RUNNER_TEMP/PKGBUILD"
-          docker run --rm -v "$RUNNER_TEMP/PKGBUILD:/src" -v "$RUNNER_TEMP/pkgs:/out" \
-            archlinux:base-devel bash -euxc '
-              pacman -Syu --noconfirm --needed git
-              useradd -m build
-              echo "build ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/build
-              chown -R build /src /out
-              for p in aulos-bin mandara-bin skwir-bin rayfish-bin; do
-                su build -c "cd /src/$p && PKGDEST=/out makepkg -s --noconfirm"
-              done'
-          ls "$RUNNER_TEMP/pkgs"
-
-      # After docker: this action removes AppArmor, which docker run then needs.
       - uses: systemd/mkosi@9bb5d145c8d8df700c0455c234fa8d51c1fab1ea # v27.1
 
       - name: Signing keys
@@ -53,7 +36,7 @@ jobs:
           printf '%s\n' "$RELEASE_GPG_KEY" | gpg --batch --import
 
       - name: Build image
-        run: mkosi -f --package-directory="$RUNNER_TEMP/pkgs" build
+        run: mkosi -f build
 
       - name: Publish release
         env:
