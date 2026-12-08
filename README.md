@@ -8,7 +8,8 @@ systemd-homed users and systemd-sysupdate for updates.
 
 What it ships:
 
-- Kernel: `linux-cachyos` from [chaotic-aur](https://aur.chaotic.cx/)
+- Kernel: `linux-multikernel` ([Multikernel Linux](https://multikernel.io)) from
+  the home:M0Rf30 OBS repository, with `kerf` to manage kernel instances
 - Desktop: [Mandara](https://github.com/M0Rf30) shell on niri, with the Mandara
   greeter on greetd
 - Rust-first apps, no GTK/Qt toolkit stack: skwir, oo7 (Secret Service),
@@ -17,7 +18,7 @@ What it ships:
 - fish with the Tide prompt as the default user shell
 - `yay` and `oh-my-pi-git` from chaotic-aur
 
-Only `linux-cachyos`, `yay` and `oh-my-pi-git` may come from chaotic-aur: the
+Only `yay` and `oh-my-pi-git` may come from chaotic-aur: the
 build fails if any other chaotic package ends up in the image.
 
 ## Building
