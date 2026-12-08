@@ -1,0 +1,4 @@
+# Download and stage new releases automatically (15 min after boot, then every
+# 2 h); they become active at the next reboot. systemd-sysupdate-reboot.timer
+# stays disabled so the machine never reboots on its own.
+enable systemd-sysupdate-update.timer

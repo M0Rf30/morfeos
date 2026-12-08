@@ -15,3 +15,9 @@ if [ -d "$BUILDROOT/var/lib/dpkg" ]; then
     mkdir -p "$BUILDROOT/usr/share/factory/var/lib"
     mv "$BUILDROOT/var/lib/dpkg" "$BUILDROOT/usr/share/factory/var/lib/dpkg"
 fi
+
+# Installed packages (name-version-release), published with each release so
+# scheduled CI runs can skip releases where nothing changed.
+if [ -d "$BUILDROOT/usr/lib/pacman/local" ]; then
+    ls "$BUILDROOT/usr/lib/pacman/local" >"$OUTPUTDIR/packages.txt"
+fi

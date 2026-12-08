@@ -3,6 +3,8 @@
 name: release
 
 on:
+  schedule:
+    - cron: "0 3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -38,7 +40,39 @@ jobs:
       - name: Build image
         run: mkosi -f build
 
+      # Installed systems download every release (~2 GiB), so a scheduled run
+      # publishes only when the packages or the source commit changed.
+      - name: Compare with the latest release
+        id: cmp
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sed -i "1i commit $GITHUB_SHA" mkosi.output/packages.txt
+          if [[ $GITHUB_EVENT_NAME == schedule ]] &&
+             gh release download --repo "$GITHUB_REPOSITORY" --pattern packages.txt --output - 2>/dev/null |
+             cmp -s - mkosi.output/packages.txt; then
+            echo "::notice::Nothing changed since the latest release, not publishing"
+            echo "skip=true" >>"$GITHUB_OUTPUT"
+          fi
+
       - name: Publish release
+        if: steps.cmp.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: tools/release.sh
+
+      # sysupdate only fetches releases/latest; keep a week of history.
+      - name: Prune old releases
+        if: steps.cmp.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEEP: 7
+        run: |
+          set -euo pipefail
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --exclude-drafts --json tagName,createdAt \
+            -q "sort_by(.createdAt) | reverse | .[$KEEP:][].tagName" |
+            while read -r tag; do
+              echo "Deleting release $tag"
+              gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
+            done

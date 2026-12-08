@@ -32,7 +32,7 @@ efi=$(ls MorfeOS_*_x86-64.efi)
 version=${efi#MorfeOS_}
 version=${version%_x86-64.efi}
 
-cp "$efi" "$dist/"
+cp "$efi" packages.txt "$dist/"
 # Only what sysupdate needs: the full disk image compresses to more than
 # GitHub's 2 GiB per-asset limit. Install from a local build instead.
 for f in MorfeOS_"${version}"_x86-64.usr-x86-64*.raw; do
