@@ -1,0 +1,31 @@
+# ntpd-rs configuration, see ntp.toml(5).
+#
+# Only NTS (Network Time Security) sources: every time sample is authenticated,
+# which plain NTP, and systemd-timesyncd, cannot do. Four operators, so a wrong
+# or unreachable one is outvoted.
+
+[observability]
+log-level = "info"
+observation-path = "/var/run/ntpd-rs/observe"
+
+# PTB, the German national metrology institute.
+[[source]]
+mode = "nts"
+address = "ptbtime1.ptb.de"
+
+[[source]]
+mode = "nts"
+address = "nts.netnod.se"
+
+[[source]]
+mode = "nts"
+address = "nts.time.nl"
+
+[[source]]
+mode = "nts"
+address = "time.cloudflare.com"
+
+[synchronization]
+single-step-panic-threshold = 1800
+# The first sync may jump forward any amount (dead RTC), but not back past a day.
+startup-step-panic-threshold = { forward = "inf", backward = 86400 }

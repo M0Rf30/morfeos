@@ -1,3 +1,3 @@
-function zed --wraps=zeditor --description 'alias zed=zeditor'
-    zeditor $argv
+function zed --wraps=dev.zed.Zed --description 'alias zed=dev.zed.Zed (Flathub)'
+    dev.zed.Zed $argv
 end

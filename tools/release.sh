@@ -35,8 +35,15 @@ version=${version%_x86-64.efi}
 cp "$efi" packages.txt "$dist/"
 # Only what sysupdate needs: the full disk image compresses to more than
 # GitHub's 2 GiB per-asset limit. Install from a local build instead.
+# The /usr partition itself is close to that limit too: --ultra -22 saves ~70 MB
+# over -19 on it. Its 128 MiB window is the most libzstd decoders accept by
+# default, systemd-sysupdate's included.
 for f in MorfeOS_"${version}"_x86-64.usr-x86-64*.raw; do
-    zstd -q -f -T0 -19 "$f" -o "$dist/$f.zst"
+    zstd -q -f -T0 --ultra -22 "$f" -o "$dist/$f.zst"
+    if (($(stat -c %s "$dist/$f.zst") >= 2 ** 31)); then
+        echo "$f.zst is over GitHub's 2 GiB release asset limit" >&2
+        exit 1
+    fi
 done
 
 cd "$dist"

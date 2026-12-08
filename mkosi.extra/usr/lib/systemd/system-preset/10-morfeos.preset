@@ -16,8 +16,12 @@ enable iwd.service
 # Host firewall from /etc/nftables.conf.
 enable nftables.service
 
-# These are not enabled by default in the default systemd preset.
-enable systemd-timesyncd.service
+# Time from ntpd-rs over NTS (/etc/ntpd-rs/ntp.toml) instead of timesyncd.
+enable ntpd-rs.service
+enable morfeos-flatpak-preinstall.service
+disable systemd-timesyncd.service
+
+# Not enabled by default in the default systemd preset.
 enable systemd-homed-firstboot.service
 
 # Disable avahi in favor of resolved
@@ -29,12 +33,7 @@ enable power-profiles-daemon.service
 # Our own service to run systemctl preset --global.
 enable preset-global.service
 
-enable gdm.service
-enable sddm.service
-
 # Prefer socket activated SSH over daemon SSH
 disable sshd.service
-disable ssh.service
 enable sshd.socket
-enable ssh.socket
 enable sshd-keygen.service
