@@ -4,10 +4,9 @@ set -e
 
 # mkosi lists the sandbox repos (chaotic-aur) before core/extra, so pacman
 # prefers chaotic for any name or virtual dependency both carry: libgl once
-# resolved to nvidia-340xx-utils and broke Mesa's EGL. Only yay and oh-my-pi
-# may come from there; anything else must be pinned to an Arch package in
-# mkosi.conf.
-allowed='^(yay|oh-my-pi-git)$'
+# resolved to nvidia-340xx-utils and broke Mesa's EGL. Only yay may come
+# from there; anything else must be pinned to an Arch package in mkosi.conf.
+allowed='^yay$'
 unexpected=$(pacman -Qi | awk -v allowed="$allowed" '
     /^Name/ { name = $3 }
     /^Packager/ && /team@garudalinux\.org/ && name !~ allowed { print name }

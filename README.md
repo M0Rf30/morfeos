@@ -16,9 +16,9 @@ What it ships:
   xdg-desktop-portal-cosmic, kitty
 - kmscon on the text consoles
 - fish with the Tide prompt as the default user shell
-- `yay` and `oh-my-pi-git` from chaotic-aur
+- `yay` from chaotic-aur, `oh-my-pi-bin` from the home:M0Rf30 OBS repository
 
-Only `yay` and `oh-my-pi-git` may come from chaotic-aur: the
+Only `yay` may come from chaotic-aur: the
 build fails if any other chaotic package ends up in the image.
 
 ## Building
