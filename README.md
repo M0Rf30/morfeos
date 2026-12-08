@@ -17,8 +17,7 @@ What it ships:
 - kmscon on the text consoles
 - fish with the Tide prompt as the default user shell
 - Rust userland: uutils answers to every coreutils command (the GNU binaries
-  are kept out of `PATH` in `/usr/lib/morfeos/gnu`), brush is root's shell
-  (`bash` and `/bin/sh` stay GNU bash), zlib-ng in place of zlib
+  are kept out of `PATH` in `/usr/lib/morfeos/gnu`), zlib-ng in place of zlib
 - Wayland only: no X server, not even Xwayland
 - Zed (Flathub) and Aulos (m0rf30 remote), installed on first boot by
   `flatpak preinstall`

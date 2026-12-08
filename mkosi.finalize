@@ -12,8 +12,7 @@ ln -sr "$BUILDROOT/usr" "$BUILDROOT/usr/share/factory/usr"
 # last, after all other build steps used the GNU tools. The GNU binaries move
 # out of PATH to /usr/lib/morfeos/gnu, to compare behaviour when a command
 # misbehaves. pacman's database still lists coreutils, which satisfies its
-# dependents. bash and sh stay GNU bash: brush leaves $! empty (background jobs
-# are in-process tasks), which breaks distrobox-enter; brush is root's shell.
+# dependents.
 gnu="$BUILDROOT/usr/lib/morfeos/gnu"
 mkdir -p "$gnu"
 for tool in $(sed -n 's|^usr/bin/\(..*\)$|\1|p' "$BUILDROOT"/usr/lib/pacman/local/coreutils-[0-9]*/files); do
