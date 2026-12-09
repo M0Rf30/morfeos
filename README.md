@@ -19,13 +19,13 @@ What it ships:
 - Rust userland: uutils answers to every coreutils command (the GNU binaries
   are kept out of `PATH` in `/usr/lib/morfeos/gnu`), zlib-ng in place of zlib
 - Wayland only: no X server, not even Xwayland
-- Zed (Flathub) and Aulos (m0rf30 remote), installed on first boot by
-  `flatpak preinstall`
+- Zed (Flathub), Aulos (m0rf30 remote) and Quill (quill remote), installed on
+  first boot by `flatpak preinstall`
 - ntpd-rs for time, using only NTS-authenticated sources
 - podman and distrobox for mutable environments (`distrobox create` gives an Arch
   container where `yay -S` works); rootless podman gets subordinate IDs for
   every systemd-homed UID and UIDs 1000-1099 (`/etc/subuid`)
-- Flathub, m0rf30 and ArtCraft flatpak remotes
+- Flathub, m0rf30, Quill and ArtCraft flatpak remotes
 - `yay` from chaotic-aur, `oh-my-pi-bin` from the home:M0Rf30 OBS repository
 
 Only `yay` may come from chaotic-aur: the
