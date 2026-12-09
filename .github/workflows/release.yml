@@ -41,6 +41,7 @@ jobs:
       # keeps what it already fetched in the package cache, so retry.
       - name: Build image
         run: |
+          set -o pipefail
           for attempt in 1 2 3 4; do
             mkosi -f build 2>&1 | tee build.log && exit 0
             grep -q -E 'failed retrieving file|invalid or corrupted package' build.log || exit 1
