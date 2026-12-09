@@ -37,8 +37,17 @@ jobs:
           printf '%s\n' "$MKOSI_CRT" > mkosi.crt
           printf '%s\n' "$RELEASE_GPG_KEY" | gpg --batch --import
 
+      # The openSUSE download CDN resets HTTP/2 streams now and then; pacman
+      # keeps what it already fetched in the package cache, so retry.
       - name: Build image
-        run: mkosi -f build
+        run: |
+          for attempt in 1 2 3 4; do
+            mkosi -f build 2>&1 | tee build.log && exit 0
+            grep -q -E 'failed retrieving file|invalid or corrupted package' build.log || exit 1
+            echo "::warning::package download failed (attempt $attempt), retrying"
+            sleep 60
+          done
+          exit 1
 
       # Installed systems download every release (~2 GiB), so a scheduled run
       # publishes only when the packages or the source commit changed.
