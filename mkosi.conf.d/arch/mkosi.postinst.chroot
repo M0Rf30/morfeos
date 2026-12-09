@@ -4,10 +4,10 @@ set -e
 
 # mkosi lists the sandbox repos (chaotic-aur) before core/extra, so pacman
 # prefers chaotic for any name or virtual dependency both carry: libgl once
-# resolved to nvidia-340xx-utils and broke Mesa's EGL. Only yay and
-# helium-browser-bin may come from there; anything else must be pinned to an
-# Arch package in mkosi.conf.
-allowed='^(yay|helium-browser-bin)$'
+# resolved to nvidia-340xx-utils and broke Mesa's EGL. Only yay,
+# helium-browser-bin and linux-cachyos may come from there; anything else must
+# be pinned to an Arch package in mkosi.conf.
+allowed='^(yay|helium-browser-bin|linux-cachyos)$'
 unexpected=$(pacman -Qi | awk -v allowed="$allowed" '
     /^Name/ { name = $3 }
     /^Packager/ && /team@garudalinux\.org/ && name !~ allowed { print name }
@@ -30,17 +30,3 @@ for uid in $(seq 1000 1099) $(seq 60001 60513); do
     i=$((i + 1))
 done >/usr/share/factory/etc/subuid
 cp /usr/share/factory/etc/subuid /usr/share/factory/etc/subgid
-
-# kerf hands spawned kernels to kexec as ELF vmlinux, which lockdown only lets
-# through when signed by a key the kernel trusts. Sign it with the Secure Boot
-# key: systemd-boot enrolls its certificate in the UEFI db, which the kernel
-# loads into its platform keyring. Use it as
-# `kerf load <name> --kernel=/usr/lib/modules/$(uname -r)/vmlinux.signed`.
-if [[ -f "$SRCDIR/mkosi.key" ]]; then
-    for kernel in /usr/lib/modules/*/vmlinuz; do
-        kerf sign "$kernel" -o "${kernel%/vmlinuz}/vmlinux.signed" \
-            --key "$SRCDIR/mkosi.key" --cert "$SRCDIR/mkosi.crt"
-    done
-else
-    echo "No mkosi.key file (smartcard key?): kernels for kerf stay unsigned" >&2
-fi

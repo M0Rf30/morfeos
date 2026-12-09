@@ -8,8 +8,9 @@ systemd-homed users and systemd-sysupdate for updates.
 
 What it ships:
 
-- Kernel: `linux-multikernel` ([Multikernel Linux](https://multikernel.io)) from
-  the home:M0Rf30 OBS repository, with `kerf` to manage kernel instances
+- Kernel: `linux-cachyos` from chaotic-aur. The `multikernel` branch builds
+  with `linux-multikernel` ([Multikernel Linux](https://multikernel.io)) and
+  `kerf` instead
 - Desktop: [Mandara](https://github.com/M0Rf30) shell on niri, with the Mandara
   greeter on greetd
 - Rust-first apps, no GTK/Qt toolkit stack: skwir, oo7 (Secret Service),
