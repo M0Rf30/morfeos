@@ -25,7 +25,7 @@ What it ships:
 - podman and distrobox for mutable environments (`distrobox create` gives an Arch
   container where `yay -S` works); rootless podman gets subordinate IDs for
   every systemd-homed UID and UIDs 1000-1099 (`/etc/subuid`)
-- Flathub, m0rf30, Quill and ArtCraft flatpak remotes
+- Flathub, FlatPark, m0rf30, Quill and ArtCraft flatpak remotes
 - `yay` from chaotic-aur, `oh-my-pi-bin` from the home:M0Rf30 OBS repository
 
 Only `yay` may come from chaotic-aur: the
