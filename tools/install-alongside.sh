@@ -53,9 +53,15 @@ run partx -u "$disk"
 # MorfeOS partitions from the image's own definitions, minus the ESP: the
 # existing one stays, and MorfeOS UKIs go to a new XBOOTLDR, which
 # systemd-boot reads and sysupdate (PathRelativeTo=boot) writes.
+# Root, swap and home (the FactoryReset ones) are left to the first boot
+# from the disk: their TPM2 keys are bound to PCR 7, which differs between
+# this USB boot and a boot through the disk's own boot loader.
 defs=$(mktemp -d)
 cp /usr/lib/repart.d/*.conf "$defs"
-rm "$defs/00-esp.conf"
+rm "$defs/00-esp.conf" $(grep -l '^FactoryReset=yes' "$defs"/*.conf)
+# Without root and home to share it, repart would hand all the free space to
+# /usr; pin each partition at its minimum and leave the rest to the first boot.
+sed -i -e '/^SizeMaxBytes=/d' -e '/^SizeMinBytes=/{p;s//SizeMaxBytes=/}' "$defs"/*.conf
 cat >"$defs/01-xbootldr.conf" <<'EOF'
 [Partition]
 Type=xbootldr
