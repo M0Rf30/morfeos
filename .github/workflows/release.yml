@@ -37,13 +37,31 @@ jobs:
           printf '%s\n' "$MKOSI_CRT" > mkosi.crt
           printf '%s\n' "$RELEASE_GPG_KEY" | gpg --batch --import
 
-      # The openSUSE download CDN resets HTTP/2 streams now and then; pacman
-      # keeps what it already fetched in the package cache, so retry.
+      # The openSUSE download CDN resets pacman's HTTP/2 streams for large
+      # packages from GitHub runners. Fetch home:M0Rf30 packages and their
+      # signatures over HTTP/1.1 into the package cache first; pacman still
+      # verifies them and skips the download.
+      - name: Prefetch home:M0Rf30 packages
+        run: |
+          set -euo pipefail
+          repo=https://downloadcontentcdn.opensuse.org/repositories/home:/M0Rf30/Arch/x86_64
+          cache=$HOME/pkgcache/cache/pacman/pkg
+          mkdir -p "$cache"
+          # The CDN refuses directory listings; the main host lists the same repo.
+          curl -fsSL --http1.1 --retry 5 https://download.opensuse.org/repositories/home:/M0Rf30/Arch/x86_64/ |
+            grep -o 'href="[^"]*\.pkg\.tar\.zst"' | sed 's/^href="\(\.\/\)\?//;s/"$//' |
+            grep -v -E -- '-(debug|headers)-' | sort -u |
+            while read -r pkg; do
+              for f in "$pkg" "$pkg.sig"; do
+                curl -fsSL --http1.1 --retry 8 --retry-all-errors -o "$cache/$f" "$repo/$f"
+              done
+            done
+
       - name: Build image
         run: |
           set -o pipefail
           for attempt in 1 2 3 4; do
-            mkosi -f build 2>&1 | tee build.log && exit 0
+            mkosi -f --package-cache-dir="$HOME/pkgcache" build 2>&1 | tee build.log && exit 0
             grep -q -E 'failed retrieving file|invalid or corrupted package' build.log || exit 1
             echo "::warning::package download failed (attempt $attempt), retrying"
             sleep 60
