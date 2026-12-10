@@ -20,7 +20,8 @@ What it ships:
 - Rust userland: uutils answers to every coreutils command (the GNU binaries
   are kept out of `PATH` in `/usr/lib/morfeos/gnu`), zlib-ng in place of zlib
 - Wayland only: no X server, not even Xwayland
-- Zed (Flathub), Aulos (m0rf30 remote) and Quill (quill remote), installed on
+- Zed (Flathub), Helium (FlatPark), Aulos (m0rf30 remote) and Quill (quill
+  remote), installed on
   each user's first login by `flatpak preinstall --user`, into the home rather
   than the root partition
 - ntpd-rs for time, using only NTS-authenticated sources
@@ -32,8 +33,8 @@ What it ships:
 - Flathub, FlatPark, m0rf30, Quill and ArtCraft flatpak remotes
 - `oh-my-pi-bin` from the home:M0Rf30 OBS repository
 
-Only `helium-browser-bin`, `linux-cachyos` and `networkmanager-iwd` (with
-`libnm-iwd`) may come from chaotic-aur: the
+Only `linux-cachyos` and `networkmanager-iwd` (with `libnm-iwd`) may come from
+chaotic-aur: the
 build fails if any other chaotic package ends up in the image.
 
 ## Building
