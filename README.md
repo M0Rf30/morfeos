@@ -24,12 +24,14 @@ What it ships:
   first boot by `flatpak preinstall`
 - ntpd-rs for time, using only NTS-authenticated sources
 - podman and distrobox for mutable environments (`distrobox create` gives an Arch
-  container where `yay -S` works); rootless podman gets subordinate IDs for
-  every systemd-homed UID and UIDs 1000-1099 (`/etc/subuid`)
+  container for git, yay, makepkg and build dependencies); rootless podman gets
+  subordinate IDs for every systemd-homed UID and UIDs 1000-1099 (`/etc/subuid`)
+- mise for per-user command-line tools in the home folder (`mise use -g gh sops
+  jj`), so they stay out of `/usr`
 - Flathub, FlatPark, m0rf30, Quill and ArtCraft flatpak remotes
-- `yay` from chaotic-aur, `oh-my-pi-bin` from the home:M0Rf30 OBS repository
+- `oh-my-pi-bin` from the home:M0Rf30 OBS repository
 
-Only `yay` may come from chaotic-aur: the
+Only `helium-browser-bin` and `linux-cachyos` may come from chaotic-aur: the
 build fails if any other chaotic package ends up in the image.
 
 ## Building
