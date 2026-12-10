@@ -4,13 +4,16 @@ set -e
 
 # Declarative equivalent of `mandara greeter install` + `keyring-unlock`: those
 # copy the binary to /usr/local and edit files in place, which an image can't
-# keep. greetd runs the packaged binary directly.
+# keep. greetd runs the packaged binary directly. `greeter handoff` puts the VT
+# in graphics mode and sends stdio to /dev/null before exec'ing cage, whose
+# wlroots INFO lines (blue) would otherwise print on tty1 until the greeter
+# draws.
 cat >/etc/greetd/config.toml <<'EOF'
 [terminal]
 vt = 1
 
 [default_session]
-command = "cage -s -m last -- /usr/bin/mandara greeter"
+command = "/usr/bin/mandara greeter handoff -- cage -s -m last -- /usr/bin/mandara greeter"
 user = "greeter"
 EOF
 

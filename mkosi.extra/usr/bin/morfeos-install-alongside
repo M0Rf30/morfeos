@@ -7,8 +7,8 @@
 # /usr, swap, root and home in space freed by shrinking one ext4 logical
 # volume. Nothing on the old volumes is deleted.
 #
-#   install-alongside.sh DISK LUKS_PARTNO VG LV NEW_LV_SIZE [--dry-run]
-#   install-alongside.sh /dev/nvme0n1 2 MyVolGroup home 320G
+#   morfeos-install-alongside DISK LUKS_PARTNO VG LV NEW_LV_SIZE [--dry-run]
+#   morfeos-install-alongside /dev/nvme0n1 2 MyVolGroup home 320G
 set -euo pipefail
 
 disk=$1 partno=$2 vg=$3 lv=$4 newsize=$5 dry=${6:-}

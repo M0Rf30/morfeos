@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
+# Presets apply on the first boot only. Units that installed systems must pick
+# up on update ship an enable link under /usr/lib/systemd/user/*.wants instead.
 
 enable ssh-agent.service
 enable p11-kit-server.service
 enable pipewire.service
-# Shipped flatpaks go to each user's installation in the home, not the small
-# root partition.
-enable morfeos-flatpak-preinstall.service
+# gcr-4 comes in as a dependency and ships a second SSH agent; ssh-agent above
+# owns SSH_AUTH_SOCK (environment.d/00-morfeos.conf).
+disable gcr-ssh-agent.*

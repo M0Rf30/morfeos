@@ -6,7 +6,6 @@
     "shell": "/usr/bin/fish",
     "enforcePasswordPolicy": false,
     "memberOf": [
-        "sudo",
         "wheel",
         "systemd-journal"
     ],
@@ -14,6 +13,6 @@
         "password": ["morfeos"]
     },
     "privileged": {
-        "hashedPassword": ["$1$idWouTQ8$uv0yG3L/TTG8IYm1mO/kg1"]
+        "hashedPassword": ["$6$4gJj9D/8Pdqers/Q$Z2P5fUYWp137lGakEa6nB2v8lkQKR8lysEclgi2DwsQvCP9o9lS4iW/tAcv6blHYkzbTsLyyVGokM/kEkp3ov/"]
     }
 }

@@ -30,8 +30,13 @@ What it ships:
   subordinate IDs for every systemd-homed UID and UIDs 1000-1099 (`/etc/subuid`)
 - mise for per-user command-line tools in the home folder (`mise use -g gh sops
   jj`), so they stay out of `/usr`
-- Flathub, FlatPark, m0rf30, Quill and ArtCraft flatpak remotes
-- `oh-my-pi-bin` from the home:M0Rf30 OBS repository
+- Flathub, FlatPark, m0rf30, Quill and ArtCraft flatpak remotes, added to each user's
+  installation only (`mkosi.profiles/flatpak`), so `flatpak install` never
+  lands on the root partition. The system installation has no remotes
+- oh-my-pi through mise: `mise use -g oh-my-pi`
+- nftables host firewall; open ports for local services in
+  `/etc/nftables.d/*.nft`, e.g.
+  `add element inet filter local_tcp_ports { 4662 }`
 
 Only `linux-cachyos` and `networkmanager-iwd` (with `libnm-iwd`) may come from
 chaotic-aur: the
@@ -95,7 +100,10 @@ the firmware setup with a password.
 Write the image to a USB drive with `mkosi burn /dev/<usb>` and boot it. The
 "Installer" UKI profile runs `systemd-sysinstall`, which asks for the target
 drive, partitions it, copies MorfeOS and installs the boot loader. Reboot into
-the target drive afterwards. The "Live System" profile gives a root shell where
+the target drive afterwards.
+
+To install next to an existing LUKS-on-LVM Linux on the same disk, run
+`morfeos-install-alongside` from the USB boot (see the script's header). The "Live System" profile gives a root shell where
 you can run `systemd-sysinstall` yourself (see systemd-sysinstall(8)).
 
 ## LUKS recovery key

@@ -1,0 +1,15 @@
+#!/bin/sh
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Add the remotes MorfeOS ships to the user's flatpak installation, and carry
+# URL changes from newer images over to remotes added by older ones. They are
+# not in /usr/share/flatpak/remotes.d on purpose: that would add them to the
+# system installation too, on the small root partition.
+set -e
+
+for f in /usr/share/morfeos/flatpak-remotes/*.flatpakrepo; do
+    name=${f##*/}
+    name=${name%.flatpakrepo}
+    flatpak remote-add --user --if-not-exists "$name" "$f"
+    url=$(sed -n 's/^Url=//p' "$f")
+    flatpak remote-modify --user --url="$url" "$name"
+done

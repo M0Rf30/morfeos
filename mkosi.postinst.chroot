@@ -11,11 +11,19 @@ fi
 find /usr/lib/pam.d/ -mindepth 1 -exec sed --in-place '/pam_shells.so/d' {} \;
 find /usr/lib/pam.d/ -mindepth 1 -exec sed --in-place '/pam_securetty.so/d' {} \;
 
+# fish is the default user shell, but its package doesn't list itself in
+# /etc/shells when installed into an image. The filesystem package ships the
+# factory copy that tmpfiles links, which mkosi.finalize's copy of /etc would
+# not overwrite: edit that one.
+for shell in /bin/fish /usr/bin/fish; do
+    grep -qxF "$shell" /usr/share/factory/etc/shells || echo "$shell" >>/usr/share/factory/etc/shells
+done
+
 # Give MorfeOS its own identity/branding via os-release +
 # issue. Note that we keep the original $ID, $VERSION and $VERSION_ID
 # in place, so that we appear like the original underlying OS in most
 # programmatic ways. However, all "pretty"/"fancy" strings now claim
-# we are MorfeOS. Moreover, use $ID_LIKE to identify ParticleOs as
+# we are MorfeOS. Moreover, use $ID_LIKE to identify MorfeOS as
 # such in a programmatic way.
 (
     . /usr/lib/os-release

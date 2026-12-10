@@ -10,6 +10,12 @@ on:
 permissions:
   contents: write
 
+# Two runs must never publish at the same time: sysupdate only reads
+# releases/latest.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-24.04
@@ -22,7 +28,7 @@ jobs:
           sudo docker image prune --all --force
           df -h /
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - uses: systemd/mkosi@9bb5d145c8d8df700c0455c234fa8d51c1fab1ea # v27.1
 
@@ -67,6 +73,19 @@ jobs:
             sleep 60
           done
           exit 1
+
+      # Every release reaches installed systems at their next reboot: boot it
+      # first. The boot-check unit powers the VM off with a failure exit status
+      # when any unit failed by the time the default target is reached.
+      - name: Boot test
+        run: |
+          sudo chmod 666 /dev/kvm
+          efi=$(ls mkosi.output/MorfeOS_*_x86-64.efi)
+          version=${efi#mkosi.output/MorfeOS_}
+          timeout 30m mkosi --image-version="${version%_x86-64.efi}" --console=read-only \
+            --credential="$PWD/.github/boot-check/systemd.extra-unit.boot-check.service" \
+            --kernel-command-line-extra=systemd.wants=boot-check.service \
+            vm
 
       # Installed systems download every release (~2 GiB), so a scheduled run
       # publishes only when the packages or the source commit changed.

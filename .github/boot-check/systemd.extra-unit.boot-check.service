@@ -1,0 +1,10 @@
+[Unit]
+Description=CI boot check: reach the default target without failed units
+After=default.target
+SuccessAction=exit
+FailureAction=exit
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'systemctl --failed --no-pager; test -z "$(systemctl list-units --failed --plain --no-legend)"'
+StandardOutput=journal+console
