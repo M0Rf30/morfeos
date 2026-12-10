@@ -8,6 +8,12 @@ mkdir -p "$BUILDROOT/usr/share/factory/"
 cp --archive --no-target-directory --update=none "$BUILDROOT/etc" "$BUILDROOT/usr/share/factory/etc"
 ln -sr "$BUILDROOT/usr" "$BUILDROOT/usr/share/factory/usr"
 
+# Only /usr ships in the image: packages installing to /opt (helium-browser-bin)
+# would leave dangling links. Keep /opt in /usr/lib/opt; tmpfiles links /opt to it.
+if [ -d "$BUILDROOT/opt" ] && [ -n "$(ls -A "$BUILDROOT/opt")" ]; then
+    mv "$BUILDROOT/opt" "$BUILDROOT/usr/lib/opt"
+fi
+
 # Rust userland: uutils answers to every coreutils command name. This runs
 # last, after all other build steps used the GNU tools. The GNU binaries move
 # out of PATH to /usr/lib/morfeos/gnu, to compare behaviour when a command
