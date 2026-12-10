@@ -20,7 +20,7 @@ What it ships:
 - Rust userland: uutils answers to every coreutils command (the GNU binaries
   are kept out of `PATH` in `/usr/lib/morfeos/gnu`), zlib-ng in place of zlib
 - Wayland only: no X server, not even Xwayland
-- Zed (Flathub), Helium (FlatPark), Aulos (m0rf30 remote) and Quill (quill
+- Zed (Flathub), Helium (FlatPark), Aulos and Quill (m0rf30
   remote), installed on
   each user's first login by `flatpak preinstall --user`, into the home rather
   than the root partition
@@ -30,7 +30,7 @@ What it ships:
   subordinate IDs for every systemd-homed UID and UIDs 1000-1099 (`/etc/subuid`)
 - mise for per-user command-line tools in the home folder (`mise use -g gh sops
   jj`), so they stay out of `/usr`
-- Flathub, FlatPark, m0rf30, Quill and ArtCraft flatpak remotes, added to each user's
+- Flathub, FlatPark, m0rf30 and ArtCraft flatpak remotes, added to each user's
   installation only (`mkosi.profiles/flatpak`), so `flatpak install` never
   lands on the root partition. The system installation has no remotes
 - oh-my-pi through mise: `mise use -g oh-my-pi`
