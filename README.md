@@ -14,7 +14,9 @@ What it ships:
 - Desktop: [Mandara](https://github.com/M0Rf30) shell on niri, with the Mandara
   greeter on greetd
 - Rust-first apps, no GTK/Qt toolkit stack: skwir, oo7 (Secret Service),
-  xdg-desktop-portal-cosmic, kitty
+  [xdg-desktop-portal-gpui](https://github.com/M0Rf30/xdg-desktop-portal-gpui)
+  (portal dialogs, notifications, screen capture), xdg-desktop-portal-cosmic
+  (file chooser), kitty
 - kmscon on the text consoles
 - fish with the Tide prompt as the default user shell
 - Rust userland: uutils answers to every coreutils command (the GNU binaries

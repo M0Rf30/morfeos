@@ -32,12 +32,16 @@ session    optional     pam_oo7.so auto_start
 EOF
 
 # niri's own niri-portals.conf asks for the GTK-based gnome and gtk backends.
-# Route everything to the Rust ones instead; Notification falls back to the
-# org.freedesktop.Notifications daemon, which is Mandara.
+# Route everything to the Rust ones instead: xdg-desktop-portal-gpui for the
+# dialogs, notifications (to Mandara), inhibit and screen capture (through
+# niri), settings (from Mandara's theme) and the rest; cosmic only for the file
+# chooser and oo7 for secrets. Without an AppChooser backend the frontend
+# doesn't export OpenURI, and sandboxed apps can't open files or folders.
 mkdir -p /etc/xdg-desktop-portal
 cat >/etc/xdg-desktop-portal/niri-portals.conf <<'EOF'
 [preferred]
-default=cosmic;
+default=gpui;
+org.freedesktop.impl.portal.FileChooser=cosmic;
 org.freedesktop.impl.portal.Secret=oo7-portal;
 EOF
 
@@ -70,6 +74,15 @@ HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_DATA_HOME="$home/.local/share" 
     mandara setup --compositor niri --autostart --fix-conflicts >/dev/null
 sed --in-place "s|\"$home/.config/mandara/generated/niri.kdl\"|\"../mandara/generated/niri.kdl\"|" "$home/.config/niri/config.kdl"
 grep --quiet '^include optional=true "../mandara/generated/niri.kdl"$' "$home/.config/niri/config.kdl"
+# Portal dialogs float on top of the app that asked, instead of opening a column.
+cat >>"$home/.config/niri/config.kdl" <<'EOF'
+
+window-rule {
+    match app-id="^xdg-desktop-portal-gpui$"
+    open-floating true
+    open-focused true
+}
+EOF
 niri validate --config "$home/.config/niri/config.kdl"
 
 mkdir -p /etc/skel/.config/niri /etc/skel/.config/mandara/generated
