@@ -21,7 +21,8 @@ What it ships:
   are kept out of `PATH` in `/usr/lib/morfeos/gnu`), zlib-ng in place of zlib
 - Wayland only: no X server, not even Xwayland
 - Zed (Flathub), Aulos (m0rf30 remote) and Quill (quill remote), installed on
-  first boot by `flatpak preinstall`
+  each user's first login by `flatpak preinstall --user`, into the home rather
+  than the root partition
 - ntpd-rs for time, using only NTS-authenticated sources
 - podman and distrobox for mutable environments (`distrobox create` gives an Arch
   container for git, yay, makepkg and build dependencies); rootless podman gets

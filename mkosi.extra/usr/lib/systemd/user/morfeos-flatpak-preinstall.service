@@ -1,0 +1,19 @@
+[Unit]
+Description=Install the flatpaks MorfeOS ships into the user installation (flatpak preinstall)
+Documentation=man:flatpak-preinstall(1)
+ConditionPathExistsGlob=/usr/share/flatpak/preinstall.d/*.preinstall
+# Regular users only: not the greeter or other system accounts.
+ConditionUser=!@system
+
+[Service]
+Type=oneshot
+# Flatpak adds /usr/share/flatpak/remotes.d to the system installation only:
+# give the user installation the same remotes first.
+ExecStartPre=/bin/sh -c 'for f in /usr/share/flatpak/remotes.d/*.flatpakrepo; do n=$${f##*/}; flatpak remote-add --user --if-not-exists "$${n%%.flatpakrepo}" "$$f" || exit; done'
+ExecStart=/usr/bin/flatpak preinstall --user -y --noninteractive
+# Offline at login: try again later.
+Restart=on-failure
+RestartSec=5min
+
+[Install]
+WantedBy=default.target

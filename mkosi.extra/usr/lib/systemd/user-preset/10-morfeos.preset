@@ -3,3 +3,6 @@
 enable ssh-agent.service
 enable p11-kit-server.service
 enable pipewire.service
+# Shipped flatpaks go to each user's installation in the home, not the small
+# root partition.
+enable morfeos-flatpak-preinstall.service
