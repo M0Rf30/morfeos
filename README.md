@@ -31,7 +31,8 @@ What it ships:
 - Flathub, FlatPark, m0rf30, Quill and ArtCraft flatpak remotes
 - `oh-my-pi-bin` from the home:M0Rf30 OBS repository
 
-Only `helium-browser-bin` and `linux-cachyos` may come from chaotic-aur: the
+Only `helium-browser-bin`, `linux-cachyos` and `networkmanager-iwd` (with
+`libnm-iwd`) may come from chaotic-aur: the
 build fails if any other chaotic package ends up in the image.
 
 ## Building
