@@ -25,24 +25,36 @@ done
 # programmatic ways. However, all "pretty"/"fancy" strings now claim
 # we are MorfeOS. Moreover, use $ID_LIKE to identify MorfeOS as
 # such in a programmatic way.
+#
+# Arch is rolling and has no VERSION: show the image version instead
+# (mkosi passes $IMAGE_VERSION to scripts and adds IMAGE_ID/IMAGE_VERSION
+# to os-release itself).
 (
     . /usr/lib/os-release
+    shown=${VERSION:-${IMAGE_VERSION:-}}
     cat >/usr/lib/os-release <<EOF
 NAME="MorfeOS ($NAME Flavour)"
 ID="$ID"
 ID_LIKE="morfeos-$ID"
-PRETTY_NAME="MorfeOS/$NAME $VERSION"
-FANCY_NAME="\033[0;38:2:252:186:3;1;49m⸭\033[0;38:2:252:186:3;49m MorfeOS/$NAME Flavour $VERSION\033[0m"
-VERSION="$VERSION"
-VERSION_ID="$VERSION_ID"
+PRETTY_NAME="MorfeOS/$NAME${shown:+ $shown}"
+FANCY_NAME="\033[0;38:2:252:186:3;1;49m⸭\033[0;38:2:252:186:3;49m MorfeOS/$NAME Flavour${shown:+ $shown}\033[0m"
+${VERSION:+VERSION=\"$VERSION\"}
+${VERSION_ID:+VERSION_ID=\"$VERSION_ID\"}
+RELEASE_TYPE=stable
+LOGO=morfeos-logo
 ANSI_COLOR="38:2:252:186:3;1;49"
 ANSI_COLOR_REVERSE="48;2;252;186;3;1;30"
 DEFAULT_HOSTNAME="morfeos-????-????"
 HOME_URL="https://github.com/M0Rf30/morfeos/"
+DOCUMENTATION_URL="https://github.com/M0Rf30/morfeos/blob/main/README.md"
+BUG_REPORT_URL="https://github.com/M0Rf30/morfeos/issues"
+VENDOR_NAME="M0Rf30"
+VENDOR_URL="https://github.com/M0Rf30"
 EOF
+    sed -i '/^$/d' /usr/lib/os-release
 
     cat >/usr/lib/issue <<EOF
-\e[0;38:2:252:186:3;1;49m▒\e[0m \e[0;38:2:252:186:3;1;49m⸭\e[0;38:2:252:186:3;49m MorfeOS/$NAME Flavour $VERSION\e[0m
+\e[0;38:2:252:186:3;1;49m▒\e[0m \e[0;38:2:252:186:3;1;49m⸭\e[0;38:2:252:186:3;49m MorfeOS/$NAME Flavour${shown:+ $shown}\e[0m
 \e[0;38:2:252:186:3;1;49m▒\e[0m Kernel \r on an \m (\l)
 
 EOF

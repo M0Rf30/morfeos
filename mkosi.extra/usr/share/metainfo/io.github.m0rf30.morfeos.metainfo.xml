@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: LGPL-2.1-or-later -->
+<component type="operating-system">
+  <id>io.github.m0rf30.morfeos</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <name>MorfeOS</name>
+  <summary>Immutable Arch Linux image, updated with systemd-sysupdate</summary>
+  <description>
+    <p>
+      MorfeOS is an image-based Arch Linux: a signed, read-only /usr with dm-verity,
+      unified kernel images under Secure Boot, and A/B updates through systemd-sysupdate.
+    </p>
+  </description>
+  <icon type="stock">morfeos-logo</icon>
+  <url type="homepage">https://github.com/M0Rf30/morfeos/</url>
+  <url type="bugtracker">https://github.com/M0Rf30/morfeos/issues</url>
+  <url type="help">https://github.com/M0Rf30/morfeos/blob/main/README.md</url>
+  <developer id="io.github.m0rf30">
+    <name>M0Rf30</name>
+  </developer>
+</component>
