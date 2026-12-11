@@ -10,8 +10,8 @@ on:
 permissions:
   contents: write
 
-# Two runs must never publish at the same time: sysupdate only reads
-# releases/latest.
+# Two runs must never publish at the same time: they would both rewrite the
+# rolling "sysupdate" release that installed systems read.
 concurrency:
   group: release
   cancel-in-progress: false
@@ -109,7 +109,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: tools/release.sh
 
-      # sysupdate only fetches releases/latest; keep a week of history.
+      # Installed systems fetch the rolling "sysupdate" release (kept by
+      # tools/release.sh, never pruned here); keep a week of per-version releases.
       - name: Prune old releases
         if: steps.cmp.outputs.skip != 'true'
         env:
@@ -118,7 +119,7 @@ jobs:
         run: |
           set -euo pipefail
           gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --exclude-drafts --json tagName,createdAt \
-            -q "sort_by(.createdAt) | reverse | .[$KEEP:][].tagName" |
+            -q "map(select(.tagName != \"sysupdate\")) | sort_by(.createdAt) | reverse | .[$KEEP:][].tagName" |
             while read -r tag; do
               echo "Deleting release $tag"
               gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag

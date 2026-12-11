@@ -4,7 +4,7 @@ ChangeLog=https://github.com/M0Rf30/morfeos/releases/tag/@v
 
 [Source]
 Type=url-file
-Path=https://github.com/M0Rf30/morfeos/releases/latest/download/
+Path=https://github.com/M0Rf30/morfeos/releases/download/sysupdate/
 MatchPattern=MorfeOS_@v_%a.usr-%a-verity.@u.raw.zst
 
 [Target]

@@ -66,8 +66,22 @@ Releases are built by the `release` GitHub Actions workflow
 (`gh workflow run release.yml`). It publishes the UKI and the split `/usr`,
 verity and verity signature partitions, plus a `SHA256SUMS` signed with the
 MorfeOS release key. Installed systems fetch them with `systemd-sysupdate`
-from `releases/latest/download/` (`mkosi.profiles/github-sysupdate`) and verify
-the signature against `/usr/lib/systemd/import-pubring.pgp`.
+from the rolling `sysupdate` release, `releases/download/sysupdate/`
+(`mkosi.profiles/github-sysupdate`), and verify the signature against
+`/usr/lib/systemd/import-pubring.pgp`.
+
+The rolling release is kept by `tools/release.sh` and always holds the files of
+the current and the previous version, with one combined signed `SHA256SUMS`.
+A release published while a system is downloading therefore never breaks that
+download, which a moving `releases/latest` did (404 on the remaining files).
+Per-version releases are published too (the changelog link of each update, and
+`releases/latest/download/` for systems that predate the rolling release); the
+workflow keeps the newest seven. The `sysupdate` release is never "Latest" and is
+never pruned.
+
+The automatic update timer skips a run while `systemd-sysupdated` is acquiring,
+installing or vacuuming (for example a GUI or `updatectl` update), because the
+`systemd-sysupdate` command has no lock of its own. The next timer run retries.
 
 The workflow needs the repository secrets `MKOSI_KEY`, `MKOSI_CRT` (the same
 key as local builds) and `RELEASE_GPG_KEY`. `tools/release.sh --stage <dir>`

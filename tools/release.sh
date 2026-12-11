@@ -2,7 +2,11 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 # Publish the image in mkosi.output as a GitHub release of M0Rf30/morfeos.
 # systemd-sysupdate on installed systems reads SHA256SUMS(.gpg) and the files
-# it lists from releases/latest/download/ (mkosi.profiles/github-sysupdate).
+# it lists from releases/download/sysupdate/ (mkosi.profiles/github-sysupdate):
+# a rolling release that always holds the current and the previous version, so a
+# release published mid-download never 404s the files of an update in progress.
+# The per-version releases stay for ChangeLog= and for older systems that still
+# read releases/latest/download/.
 #
 # Usage: tools/release.sh              stage and publish
 #        tools/release.sh --stage DIR  only stage the release files into DIR
@@ -10,6 +14,7 @@
 set -euo pipefail
 
 repo=M0Rf30/morfeos
+rolling=sysupdate
 key=${MORFEOS_GPG_KEY:-00F81ADD3C72F2A5CD5C6E04698A9BA7320AF878}
 
 if [[ ${1:-} == --stage ]]; then
@@ -66,4 +71,52 @@ if ((publish)); then
     gh release create "$version" --repo "$repo" --title "MorfeOS $version" \
         --notes-file "$notes" \
         -- *
+fi
+
+if ((publish)); then
+    # Rolling release: new assets first, then the combined manifest, then drop
+    # what the manifest no longer lists, so every manifest a client can fetch
+    # only names files that exist. The workflow's concurrency group serializes
+    # runs; --clobber makes a rerun with the same version safe.
+    gh release view "$rolling" --repo "$repo" >/dev/null 2>&1 ||
+        gh release create "$rolling" --repo "$repo" --latest=false \
+            --title "MorfeOS sysupdate" --notes \
+            "Rolling update source of systemd-sysupdate: the two newest MorfeOS versions. Not meant for manual download."
+    # Never "Latest": releases/latest is the newest per-version release.
+    gh release edit "$rolling" --repo "$repo" --latest=false
+
+    assets=$(gh release view "$rolling" --repo "$repo" --json assets -q '.assets[].name')
+
+    # The previous version is the newest other one in the published manifest.
+    # A failed download must abort rather than look like "no previous version".
+    old=
+    if grep -qx SHA256SUMS <<<"$assets"; then
+        old=$(gh release download "$rolling" --repo "$repo" --pattern SHA256SUMS --output -)
+    fi
+    previous=$(sed -n 's/^[0-9a-f]\{64\}  MorfeOS_\([^_]*\)_.*/\1/p' <<<"$old" |
+        grep -vxF -- "$version" | sort -V | tail -n 1 || true)
+
+    mkdir rolling
+    cp SHA256SUMS rolling/SHA256SUMS
+    if [[ -n $previous ]]; then
+        # Only entries whose file is still there.
+        while read -r sum name; do
+            if grep -qxF -- "$name" <<<"$assets"; then
+                printf '%s  %s\n' "$sum" "$name" >>rolling/SHA256SUMS
+            fi
+        done < <(grep -F -- "  MorfeOS_${previous}_" <<<"$old" || true)
+    fi
+    gpg --batch --yes --local-user "$key" --detach-sign --output rolling/SHA256SUMS.gpg rolling/SHA256SUMS
+
+    gh release upload "$rolling" --repo "$repo" --clobber -- MorfeOS_*
+    gh release upload "$rolling" --repo "$repo" --clobber -- rolling/SHA256SUMS rolling/SHA256SUMS.gpg
+
+    # Asset names of versions that are neither the new nor the kept one.
+    gh release view "$rolling" --repo "$repo" --json assets -q '.assets[].name' |
+        while read -r name; do
+            case $name in
+            SHA256SUMS | SHA256SUMS.gpg | MorfeOS_"${version}"_* | MorfeOS_"${previous:-$version}"_*) ;;
+            *) gh release delete-asset "$rolling" "$name" --repo "$repo" --yes ;;
+            esac
+        done
 fi
