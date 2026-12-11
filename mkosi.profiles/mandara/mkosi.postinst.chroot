@@ -97,7 +97,7 @@ terminal = "kitty"
 file_manager = "skwir"
 
 [dock]
-pinned = ["@launcher", "org.skwir.skwir", "kitty", "dev.zed.Zed", "io.github.m0rf30.Aulos"]
+pinned = ["@launcher", "org.skwir.skwir", "kitty", "dev.zed.Zed", "io.github.m0rf30.aulos"]
 
 [wallpaper]
 directory = "/usr/share/backgrounds/archlinux"
