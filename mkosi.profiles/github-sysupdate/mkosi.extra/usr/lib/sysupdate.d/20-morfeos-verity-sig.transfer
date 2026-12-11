@@ -1,5 +1,6 @@
 [Transfer]
 ProtectVersion=%A
+ChangeLog=https://github.com/M0Rf30/morfeos/releases/tag/@v
 
 [Source]
 Type=url-file

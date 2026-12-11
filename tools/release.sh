@@ -51,7 +51,19 @@ sha256sum -- MorfeOS_* >SHA256SUMS
 gpg --batch --yes --local-user "$key" --detach-sign --output SHA256SUMS.gpg SHA256SUMS
 
 if ((publish)); then
+    # Notes: what changed since the latest release, from the packages.txt of
+    # both (pacman's name-version-release entries plus the commit line). The
+    # sysupdate transfers link here through ChangeLog=.
+    notes=$(mktemp -p "$PWD/..")
+    trap 'rm -rf "$dist" "$notes"' EXIT
+    {
+        echo "Update payload for systemd-sysupdate on installed MorfeOS systems."
+        if previous=$(gh release download --repo "$repo" --pattern packages.txt --output - 2>/dev/null); then
+            changes=$(diff <(echo "$previous") packages.txt | sed -n 's/^< /- /p; s/^> /+ /p' || true)
+            printf '\nChanges since the previous release:\n\n```diff\n%s\n```\n' "${changes:-(none)}"
+        fi
+    } >"$notes"
     gh release create "$version" --repo "$repo" --title "MorfeOS $version" \
-        --notes "Update payload for systemd-sysupdate on installed MorfeOS systems." \
+        --notes-file "$notes" \
         -- *
 fi
