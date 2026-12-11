@@ -15,8 +15,8 @@ What it ships:
   greeter on greetd
 - Rust-first apps, no GTK/Qt toolkit stack: skwir, oo7 (Secret Service),
   [xdg-desktop-portal-gpui](https://github.com/M0Rf30/xdg-desktop-portal-gpui)
-  (portal dialogs, notifications, screen capture), xdg-desktop-portal-cosmic
-  (file chooser), kitty
+  (portal dialogs, notifications, screen capture), kitty. skwir is also the
+  portal file chooser
 - kmscon on the text consoles
 - fish with the Tide prompt as the default user shell
 - Rust userland: uutils answers to every coreutils command (the GNU binaries
