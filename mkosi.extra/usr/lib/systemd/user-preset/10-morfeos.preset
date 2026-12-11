@@ -5,6 +5,3 @@
 enable ssh-agent.service
 enable p11-kit-server.service
 enable pipewire.service
-# gcr-4 comes in as a dependency and ships a second SSH agent; ssh-agent above
-# owns SSH_AUTH_SOCK (environment.d/00-morfeos.conf).
-disable gcr-ssh-agent.*

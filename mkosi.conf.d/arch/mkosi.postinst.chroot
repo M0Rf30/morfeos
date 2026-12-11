@@ -6,12 +6,15 @@ set -e
 # prefers chaotic for any name or virtual dependency both carry: libgl once
 # resolved to nvidia-340xx-utils and broke Mesa's EGL. Only linux-cachyos and
 # networkmanager-iwd (with its libnm-iwd) may come from there; anything else
-# must be pinned to an Arch package in mkosi.conf.
+# must be pinned to an Arch package in mkosi.conf. The image has no pacman:
+# read the local database directly (mkosi.postinst may have moved it to /usr).
 allowed='^(linux-cachyos|networkmanager-iwd|libnm-iwd)$'
-unexpected=$(pacman -Qi | awk -v allowed="$allowed" '
-    /^Name/ { name = $3 }
-    /^Packager/ && /team@garudalinux\.org/ && name !~ allowed { print name }
-')
+unexpected=$(awk -v allowed="$allowed" '
+    FNR == 1 { section = "" }
+    /^%.*%$/ { section = $0; next }
+    section == "%NAME%" && $0 != "" { name = $0 }
+    section == "%PACKAGER%" && /team@garudalinux\.org/ && name !~ allowed { print name }
+' /var/lib/pacman/local/*/desc /usr/lib/pacman/local/*/desc 2>/dev/null || true)
 if [[ -n "$unexpected" ]]; then
     echo "Packages unexpectedly installed from chaotic-aur:" $unexpected >&2
     exit 1
@@ -30,3 +33,6 @@ for uid in $(seq 1000 1099) $(seq 60001 60513); do
     i=$((i + 1))
 done >/usr/share/factory/etc/subuid
 cp /usr/share/factory/etc/subuid /usr/share/factory/etc/subgid
+
+# mandoc's apropos/whatis index; /usr is read-only on the installed system.
+makewhatis /usr/share/man
