@@ -34,15 +34,16 @@ EOF
 # niri's own niri-portals.conf asks for the GTK-based gnome and gtk backends.
 # Route everything to the Rust ones instead: xdg-desktop-portal-gpui for the
 # dialogs, notifications (to Mandara), inhibit and screen capture (through
-# niri), settings (from Mandara's theme) and the rest; skwir for the file
-# chooser and oo7 for secrets. Without an AppChooser backend the frontend
-# doesn't export OpenURI, and sandboxed apps can't open files or folders.
+# niri), settings (from Mandara's theme), secrets (stored in oo7-daemon) and
+# the rest; skwir for the file chooser. Without an AppChooser backend the
+# frontend doesn't export OpenURI, and sandboxed apps can't open files or
+# folders.
 mkdir -p /etc/xdg-desktop-portal
 cat >/etc/xdg-desktop-portal/niri-portals.conf <<'EOF'
 [preferred]
 default=gpui;
 org.freedesktop.impl.portal.FileChooser=skwir;
-org.freedesktop.impl.portal.Secret=oo7-portal;
+org.freedesktop.impl.portal.Secret=gpui;
 EOF
 
 # bluez has no drop-in directory: edit the packaged main.conf in place so new
