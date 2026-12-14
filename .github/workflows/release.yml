@@ -71,7 +71,10 @@ jobs:
       # Arch updates; packages.txt records them.
       - name: Arch snapshot
         run: |
-          snapshot=$(mkosi latest-snapshot)
+          # What `mkosi latest-snapshot` computes, but that runs curl from the
+          # tools tree, which doesn't exist before the first build.
+          lastsync=$(curl -fsSL --retry 3 https://archive.archlinux.org/repos/last/lastsync)
+          snapshot=$(date -u -d "@$lastsync" +%Y/%m/%d)
           [[ $snapshot =~ ^[0-9]{4}/[0-9]{2}/[0-9]{2}$ ]] || { echo "::error::unexpected snapshot '$snapshot'"; exit 1; }
           echo "Arch snapshot: $snapshot"
           echo "SNAPSHOT=$snapshot" >>"$GITHUB_ENV"
