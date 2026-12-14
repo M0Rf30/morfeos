@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
+# NetworkManager manages every interface on the desktop, so systemd-networkd
+# (enabled in 10-morfeos.preset for the non-desktop image) would only run with
+# nothing to do. Presets apply on first boot only.
+disable systemd-networkd.service
+disable systemd-networkd-wait-online.service
