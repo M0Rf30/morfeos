@@ -27,8 +27,10 @@ What it ships:
   each user's first login by `flatpak preinstall --user`, into the home rather
   than the root partition
 - ntpd-rs for time, using only NTS-authenticated sources
-- podman and distrobox for mutable environments (`distrobox create` gives an Arch
-  container for git, yay, makepkg and build dependencies); rootless podman gets
+- podman and distrobox for mutable environments (`distrobox create -n dev -i
+  quay.io/toolbx/arch-toolbox:latest` gives an Arch container for git, yay,
+  makepkg and build dependencies; the toolbx image already ships the packages
+  distrobox-init would otherwise install on first enter); rootless podman gets
   subordinate IDs for every systemd-homed UID and UIDs 1000-1099 (`/etc/subuid`)
 - mise for per-user command-line tools in the home folder (`mise use -g gh sops
   jj`), so they stay out of `/usr`

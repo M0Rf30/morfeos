@@ -6,7 +6,7 @@ This machine runs MorfeOS (`/etc/os-release`: `ID_LIKE=morfeos-arch`), an image-
 - Most of `/etc` is symlinks into `/usr/share/factory/etc`, so it is read-only too. These are writable: `/etc/nftables.d/*.nft` (open ports, e.g. `add element inet filter local_tcp_ports { N }`), `/etc/containers/{networks,systemd,containers.conf.d,registries.conf.d,certs.d}`, `/etc/subuid`, `/etc/subgid`, `/etc/hostname`, `/etc/greetd`, `/etc/mandara`.
 - A system-level change goes into the image repo (package list, `mkosi.extra/`, tmpfiles, presets) and needs a rebuild. Never hand-patch the host for it.
 - There is no `sudo`. Use `run0` for privileged commands.
-- `/tmp` is a 4G tmpfs with a user quota. Put large builds and caches under `~/.cache` or the project directory.
+- `/tmp` is an 8G tmpfs with a user quota. Put large builds and caches under `~/.cache` or the project directory.
 - coreutils are uutils (Rust). The GNU binaries are in `/usr/lib/morfeos/gnu/` for comparing behaviour. Other image tools include rg, fd, bat, eza, sd, dust, procs, xh, zoxide, fzf, podman, distrobox, mise, python3 (no pip), and wl-clipboard.
 
 ## Where tools come from (in this order)
@@ -16,7 +16,7 @@ This machine runs MorfeOS (`/etc/os-release`: `ID_LIKE=morfeos-arch`), an image-
    - Check what's installed with `mise ls` or `mise which <bin>`. A missing CLI is added with mise, not with curl|sh, `pip install --user`, `npm -g`, or copies into `~/.local/bin`.
    - `mise activate` only runs in interactive fish. Non-interactive scripts and services use `mise x --` or `~/.local/share/mise/shims`.
 2. **distrobox `dev`** (Arch container, `podman`): use it for anything that needs a C toolchain or system packages, such as gcc, make, cmake, makepkg, `-dev` libraries, and pacman.
-   - Check `distrobox list` first. If there is no `dev` box, create it with `distrobox create -n dev -i docker.io/library/archlinux:latest`.
+   - Check `distrobox list` first. If there is no `dev` box, create it with `distrobox create -n dev -i quay.io/toolbx/arch-toolbox:latest`.
    - The host has no gcc, cc, make, cmake, or node. Run builds as `distrobox enter dev -- <cmd>`. `$HOME` is shared, so paths are the same, and mise tools are on PATH inside the container too.
    - Install packages inside the container with `distrobox enter dev -- sudo pacman -S --needed <pkg>`. Make a separate box only when a project needs an isolated environment.
 3. **flatpak --user**: GUI apps. Remotes (flathub, flatpark, m0rf30, artcraft) exist only in the user installation, so there is never a system-wide install.
