@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
+# Brings an unmodified /etc/greetd/config.toml up to the image's current one
+# before greetd reads it; see /usr/lib/morfeos/greetd-config-update. Pulled in
+# by greetd.service.wants.
+[Unit]
+Description=Update the Image's Default greetd Config
+After=systemd-tmpfiles-setup.service
+Before=greetd.service
+ConditionPathIsSymbolicLink=!/etc/greetd/config.toml
+ConditionPathExists=/etc/greetd/config.toml
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/morfeos/greetd-config-update

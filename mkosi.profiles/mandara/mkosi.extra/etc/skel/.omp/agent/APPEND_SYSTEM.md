@@ -19,7 +19,7 @@ This machine runs MorfeOS (`/etc/os-release`: `ID_LIKE=morfeos-arch`), an image-
    - Check `distrobox list` first. If there is no `dev` box, create it with `distrobox create -n dev -i quay.io/toolbx/arch-toolbox:latest`.
    - The host has no gcc, cc, make, cmake, or node. Run builds as `distrobox enter dev -- <cmd>`. `$HOME` is shared, so paths are the same, and mise tools are on PATH inside the container too.
    - Install packages inside the container with `distrobox enter dev -- sudo pacman -S --needed <pkg>`. Make a separate box only when a project needs an isolated environment.
-3. **flatpak --user**: GUI apps. Remotes (flathub, flatpark, m0rf30, artcraft) exist only in the user installation, so there is never a system-wide install.
+3. **flatpak --user**: GUI apps. Remotes (flathub, flatpark, m0rf30, artcraft) are set up in the user installation only (the system installation has none), so installs go into the home, never the root partition. Use `--user`.
 4. **podman** (rootless; there is no docker): services and throwaway environments. Quadlets go in `~/.config/containers/systemd/`.
 
 ## Desktop and session

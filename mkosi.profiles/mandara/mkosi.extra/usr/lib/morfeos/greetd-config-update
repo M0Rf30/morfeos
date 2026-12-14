@@ -1,0 +1,16 @@
+#!/bin/bash
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Replaces /etc/greetd/config.toml with the image's current one while it is
+# still a config an earlier image shipped, unmodified. A config changed by
+# `mandara greeter use` or by hand is never listed, so it is left alone.
+set -euo pipefail
+
+current=/etc/greetd/config.toml
+shipped=/usr/share/factory/etc/greetd/config.toml
+
+sum=$(sha256sum <"$current" | cut -d' ' -f1)
+grep --quiet --line-regexp "$sum" /usr/lib/morfeos/greetd-config.previous || exit 0
+
+install --mode=0644 "$shipped" "$current.morfeos-new"
+mv "$current.morfeos-new" "$current"
+echo "Replaced $current (an earlier image's default) with the current one."

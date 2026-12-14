@@ -1,0 +1,24 @@
+#!/bin/sh
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Lets NetworkManager's connection sharing (Wi-Fi hotspot, "Shared to other
+# computers") through the host firewall: an interface whose connection uses
+# the "shared" IPv4 or IPv6 method joins the nm_shared_ifaces set of
+# /etc/nftables.conf while it is up, which accepts DHCP and DNS from its
+# clients (NetworkManager's dnsmasq) and forwards their traffic.
+iface=$1
+action=$2
+[ -n "$iface" ] || exit 0
+
+case "$action" in
+up)
+    [ -n "$CONNECTION_UUID" ] || exit 0
+    methods=$(nmcli --get-values ipv4.method,ipv6.method connection show "$CONNECTION_UUID") || exit 0
+    case "$methods" in
+    *shared*) nft add element inet filter nm_shared_ifaces "{ \"$iface\" }" ;;
+    esac
+    ;;
+down | pre-down)
+    nft delete element inet filter nm_shared_ifaces "{ \"$iface\" }" 2>/dev/null || true
+    ;;
+esac
+exit 0

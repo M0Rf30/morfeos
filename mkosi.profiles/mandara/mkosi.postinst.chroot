@@ -8,6 +8,13 @@ set -e
 # in graphics mode and sends stdio to /dev/null before exec'ing cage, whose
 # wlroots INFO lines (blue) would otherwise print on tty1 until the greeter
 # draws.
+#
+# /etc/greetd is a copy (tmpfiles C) that `mandara greeter use|restore` edit,
+# so an update can't just overwrite it. morfeos-greetd-config.service replaces
+# it with this file only while it is byte-identical to a config an earlier
+# image shipped: those are listed by SHA-256 in greetd-config.previous. When
+# you change this file, append the old file's hash there; the build fails if
+# the new one is listed (it would be "updated" to itself on every boot).
 cat >/etc/greetd/config.toml <<'EOF'
 [terminal]
 vt = 1
@@ -16,6 +23,11 @@ vt = 1
 command = "/usr/bin/mandara greeter handoff -- cage -s -m last -- /usr/bin/mandara greeter"
 user = "greeter"
 EOF
+if grep --quiet --line-regexp "$(sha256sum </etc/greetd/config.toml | cut -d' ' -f1)" \
+    /usr/lib/morfeos/greetd-config.previous; then
+    echo "greetd config is listed in greetd-config.previous" >&2
+    exit 1
+fi
 
 mkdir -p /etc/mandara /usr/share/mandara/login/videos /usr/share/mandara/login/backgrounds
 cat >/etc/mandara/greeter.toml <<'EOF'
@@ -68,9 +80,16 @@ EOF
 # the skeleton works for every home; Mandara recognises it and leaves it alone.
 home=$(mktemp -d)
 mkdir -p "$home/.config/niri"
-sed 's|"Open a Terminal: alacritty" { spawn "alacritty"; }|"Open a Terminal: kitty" { spawn "kitty"; }|' \
+# swaylock isn't installed: Mandara has its own lock screen. orca (the screen
+# reader the default config binds) isn't either, so that bind is commented out.
+sed -e 's|"Open a Terminal: alacritty" { spawn "alacritty"; }|"Open a Terminal: kitty" { spawn "kitty"; }|' \
+    -e 's|"Lock the Screen: swaylock" { spawn "swaylock"; }|"Lock the Screen: mandara" { spawn "mandara" "lock"; }|' \
+    -e 's|^\(\s*\)\(Super+Alt+S .*orca.*\)$|\1// \2|' \
     /usr/share/doc/niri/default-config.kdl >"$home/.config/niri/config.kdl"
 grep --quiet 'spawn "kitty"' "$home/.config/niri/config.kdl"
+grep --quiet 'spawn "mandara" "lock"' "$home/.config/niri/config.kdl"
+grep --quiet '^\s*// Super+Alt+S .*orca' "$home/.config/niri/config.kdl"
+if grep --quiet 'spawn "swaylock"' "$home/.config/niri/config.kdl"; then exit 1; fi
 HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_DATA_HOME="$home/.local/share" XDG_STATE_HOME="$home/.local/state" \
     mandara setup --compositor niri --autostart --fix-conflicts >/dev/null
 sed --in-place "s|\"$home/.config/mandara/generated/niri.kdl\"|\"../mandara/generated/niri.kdl\"|" "$home/.config/niri/config.kdl"

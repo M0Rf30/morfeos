@@ -36,8 +36,6 @@ memory:
   backend: mnemopi
 mnemopi:
   scoping: per-project-tagged
-  embeddingModel: models/gemini-embedding-2
-  embeddingApiUrl: https://generativelanguage.googleapis.com/v1beta/openai/
   llmMode: smol
 task:
   showResolvedModelBadge: true
@@ -145,16 +143,9 @@ retry:
     anthropic/claude-sonnet-5-5:
       - anthropic/claude-sonnet-5-5
       - anthropic/claude-haiku-5-5
-      - deepseek/deepseek-v4-pro
-      - deepseek/deepseek-v4-flash
     anthropic/claude-haiku-5-5:
       - anthropic/claude-sonnet-5-5
       - anthropic/claude-sonnet-5-5
-      - deepseek/deepseek-v4-flash
-      - deepseek/deepseek-v4-pro
-    anthropic/*:
-      - deepseek/deepseek-v4-pro
-      - deepseek/deepseek-v4-flash
     web:
       - web/perplexity
       - web/brave
@@ -181,5 +172,3 @@ astGrep:
   enabled: true
 security:
   enabled: true
-update:
-  auto: true
