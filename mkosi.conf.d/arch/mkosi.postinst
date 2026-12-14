@@ -1,5 +1,37 @@
 #!/bin/bash
 # SPDX-License-Identifier: LGPL-2.1-or-later
+set -e
+
+# mkosi lists the sandbox repos (chaotic-aur) before core/extra, so pacman
+# prefers chaotic for any name or virtual dependency both carry: libgl once
+# resolved to nvidia-340xx-utils and broke Mesa's EGL. Only linux-cachyos and
+# networkmanager-iwd (with its libnm-iwd) may come from there; anything else
+# must be pinned to an Arch package in mkosi.conf.
+#
+# This is not a .chroot script on purpose: the image has no sync databases, and
+# pacman's local database does not record which repository a package came
+# from. Here mkosi's pacman helper sees the sync databases of this build, and
+# `pacman -Si NAME` reports the first repository that carries NAME, which is
+# the one pacman installed it from.
+allowed='^(linux-cachyos|networkmanager-iwd|libnm-iwd)$'
+installed=$(pacman --query --quiet)
+[[ -n $installed ]] || { echo "pacman lists no installed packages" >&2; exit 1; }
+# One word per package name; pacman fails if any is in no sync database.
+# shellcheck disable=SC2086
+info=$(pacman --sync --info $installed)
+unexpected=$(awk -v allowed="$allowed" -v expected="$(wc -w <<<"$installed")" '
+    /^Repository +:/ { repo = $3 }
+    /^Name +:/ {
+        seen++
+        if (repo == "chaotic-aur" && $3 !~ allowed) print $3
+    }
+    END { if (seen != expected) { print "read " seen " of " expected " packages" > "/dev/stderr"; exit 1 } }
+' <<<"$info")
+if [[ -n $unexpected ]]; then
+    echo "Packages unexpectedly installed from chaotic-aur:" >&2
+    echo "$unexpected" >&2
+    exit 1
+fi
 
 rm -f "$BUILDROOT/usr/lib/tmpfiles.d/arch.conf"
 rm -f "$BUILDROOT/usr/lib/tmpfiles.d/audit.conf"

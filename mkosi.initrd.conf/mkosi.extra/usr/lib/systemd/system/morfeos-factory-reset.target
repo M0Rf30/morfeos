@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
+# Booted by the "Reset System to Factory Defaults" UKI profile. Nothing is
+# erased until the user confirms; see morfeos-factory-reset-confirm@.service.
+[Unit]
+Description=Factory Reset Confirmation
+Requires=basic.target
+After=basic.target
+Wants=morfeos-factory-reset-confirm@reset.service
+AllowIsolate=yes

@@ -1,6 +1,10 @@
+# Numbered last: the UKI is installed after the /usr, verity and signature
+# partitions it boots, so an interrupted update never leaves a bootable UKI
+# without them. The changelog is the commit history, not a per-version release
+# page: those releases are pruned.
 [Transfer]
 ProtectVersion=%A
-ChangeLog=https://github.com/M0Rf30/morfeos/releases/tag/@v
+ChangeLog=https://github.com/M0Rf30/morfeos/commits/main
 
 [Source]
 Type=url-file

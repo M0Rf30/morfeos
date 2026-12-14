@@ -1,4 +1,6 @@
 # Download and stage new releases automatically (15 min after boot, then every
 # 2 h); they become active at the next reboot. systemd-sysupdate-reboot.timer
-# stays disabled so the machine never reboots on its own.
+# stays disabled so the machine never reboots on its own. The timer also has a
+# static enable link (timers.target.wants), because a preset only applies at
+# first boot and machines installed earlier must get it on update.
 enable systemd-sysupdate-update.timer

@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
+# Asks on the console (systemd-ask-password, so it works with and without
+# plymouth) before a factory reset. On confirmation it starts systemd's own
+# factory-reset.target: systemd-factory-reset-request.service records the
+# request in an EFI variable and the machine reboots; the initrd's
+# systemd-repart then erases the FactoryReset=yes partitions on the next boot.
+# %i is "reset" or "tpm2-clear" (also requests a TPM clear from the firmware).
+[Unit]
+Description=Confirm Factory Reset (%i)
+After=basic.target systemd-ask-password-console.path
+Wants=systemd-ask-password-console.path
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/morfeos/factory-reset-confirm %i
+StandardOutput=journal+console
+StandardError=journal+console

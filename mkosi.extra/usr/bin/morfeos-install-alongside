@@ -7,13 +7,28 @@
 # /usr, swap, root and home in space freed by shrinking one ext4 logical
 # volume. Nothing on the old volumes is deleted.
 #
-#   morfeos-install-alongside DISK LUKS_PARTNO VG LV NEW_LV_SIZE [--dry-run]
+#   morfeos-install-alongside DISK LUKS_PARTNO VG LV NEW_LV_SIZE [--dry-run] [--yes]
 #   morfeos-install-alongside /dev/nvme0n1 2 MyVolGroup home 320G
+#
+# It shrinks a file system, the LVM volume, the LUKS container and the
+# partition holding them: back up first. It asks before the first change;
+# --yes skips the question, --dry-run only prints what it would run.
 set -euo pipefail
 
-disk=$1 partno=$2 vg=$3 lv=$4 newsize=$5 dry=${6:-}
+usage="usage: ${0##*/} DISK LUKS_PARTNO VG LV NEW_LV_SIZE [--dry-run] [--yes]"
+(($# >= 5)) || { echo "$usage" >&2; exit 2; }
+disk=$1 partno=$2 vg=$3 lv=$4 newsize=$5
+shift 5
+dry=0 yes=0
+for arg; do
+    case $arg in
+        --dry-run) dry=1 ;;
+        --yes) yes=1 ;;
+        *) echo "unknown argument: $arg" >&2; echo "$usage" >&2; exit 2 ;;
+    esac
+done
 part=$(lsblk -lnpo NAME,PARTN "$disk" | awk -v n="$partno" '$2 == n { print $1 }')
-run() { echo "+ $*" >&2; [[ $dry == --dry-run ]] || "$@"; }
+run() { echo "+ $*" >&2; ((dry)) || "$@"; }
 
 [[ -b $part ]] || { echo "no partition $partno on $disk" >&2; exit 1; }
 [[ $(lsblk -no FSTYPE "$part") == crypto_LUKS ]] || { echo "$part is not LUKS" >&2; exit 1; }
@@ -31,7 +46,20 @@ vgchange -ay "$vg"
 last=$(pvs --noheadings --segments -o seg_start_pe,lv_name --sort seg_start_pe /dev/mapper/morfeos-old | awk 'END { print $2 }')
 [[ $last == "$lv" ]] || { echo "$vg/$lv is not the last LV on the PV ($last is)" >&2; exit 1; }
 
-if (($(lvs --noheadings --units b --nosuffix -o lv_size "$vg/$lv") > $(numfmt --from=iec "$newsize"))); then
+oldsize=$(lvs --noheadings --units b --nosuffix -o lv_size "$vg/$lv")
+if ((dry == 0 && yes == 0)); then
+    {
+        echo "About to change the disk $disk, irreversibly:"
+        echo "  - shrink $vg/$lv (${oldsize//[[:space:]]/} bytes) to $newsize, if it is larger"
+        echo "  - shrink the LVM physical volume, the LUKS container and partition $partno to fit"
+        echo "  - add MorfeOS partitions in the space this frees"
+        echo "A power loss or a wrong size can destroy $vg/$lv. Back up first."
+    } >&2
+    read -rp "Type yes to continue: " answer || answer=
+    [[ $answer == yes ]] || { echo "Aborted, nothing was changed." >&2; exit 1; }
+fi
+
+if ((oldsize > $(numfmt --from=iec "$newsize"))); then
     run lvreduce --yes --resizefs -L "$newsize" "$vg/$lv"
 fi
 run vgchange -an "$vg"
@@ -70,6 +98,7 @@ SizeMinBytes=1G
 SizeMaxBytes=1G
 CopyFiles=/boot/EFI/Linux:/EFI/Linux
 EOF
-run systemd-repart --dry-run=$([[ $dry == --dry-run ]] && echo yes || echo no) \
+if ((dry)); then repart_dry=yes; else repart_dry=no; fi
+run systemd-repart --dry-run="$repart_dry" \
     --definitions="$defs" "$disk"
 echo "Done. Reboot without the USB stick and pick MorfeOS in the systemd-boot menu." >&2

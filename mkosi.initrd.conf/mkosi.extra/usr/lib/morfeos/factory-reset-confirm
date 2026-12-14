@@ -1,0 +1,34 @@
+#!/bin/bash
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Confirms a factory reset in the initrd; see
+# morfeos-factory-reset-confirm@.service. Usage: factory-reset-confirm reset|tpm2-clear
+set -euo pipefail
+
+case "${1:-}" in
+reset)
+    what="erase this computer's system, every account and its home folder"
+    units=(factory-reset.target)
+    ;;
+tpm2-clear)
+    what="erase this computer's system, every account and its home folder, and clear the TPM"
+    # Before=factory-reset.target in the unit, so the clear is requested
+    # before the reboot.
+    units=(systemd-tpm2-clear.service factory-reset.target)
+    ;;
+*)
+    echo "usage: $0 reset|tpm2-clear" >&2
+    exit 2
+    ;;
+esac
+
+# A timeout or a closed prompt counts as "no".
+answer=$(systemd-ask-password --echo=yes --timeout=0 --id=morfeos-factory-reset \
+    "Factory reset will $what. Type RESET to continue, anything else restarts:") || answer=
+
+if [[ "$answer" == RESET ]]; then
+    echo "Factory reset confirmed; restarting to carry it out."
+    exec systemctl start --no-block "${units[@]}"
+fi
+
+echo "Factory reset cancelled; restarting."
+exec systemctl reboot

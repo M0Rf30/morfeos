@@ -1,16 +1,16 @@
 [Transfer]
 ProtectVersion=%A
-ChangeLog=https://github.com/M0Rf30/morfeos/releases/tag/@v
+ChangeLog=https://github.com/M0Rf30/morfeos/commits/main
 
 [Source]
 Type=url-file
 Path=https://github.com/M0Rf30/morfeos/releases/download/sysupdate/
-MatchPattern=MorfeOS_@v_%a.usr-%a-verity.@u.raw.zst
+MatchPattern=MorfeOS_@v_%a.usr-%a.@u.raw.zst
 
 [Target]
 Type=partition
 Path=auto
-MatchPattern=MorfeOS_@v_verity
-MatchPartitionType=usr-verity
+MatchPattern=MorfeOS_@v
+MatchPartitionType=usr
 PartitionFlags=0
 ReadOnly=1

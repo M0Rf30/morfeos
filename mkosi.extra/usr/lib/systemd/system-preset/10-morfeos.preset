@@ -1,5 +1,11 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 
+# PID 1 applies system presets on the first boot only, so a machine installed
+# before a line was added never gets it. Units that must reach installed
+# systems on update (nftables, ntpd-rs, iwd, the sysupdate timer) therefore
+# also ship a static enable link under /usr/lib/systemd/system/<target>.wants;
+# keep the two in step.
+
 # Make sure we have networking available.
 enable systemd-networkd.service
 enable systemd-networkd-wait-online.service
@@ -32,7 +38,7 @@ enable power-profiles-daemon.service
 # Our own service to run systemctl preset --global.
 enable preset-global.service
 
-# Prefer socket activated SSH over daemon SSH
+# SSH stays off: no TCP daemon, and the firewall keeps port 22 closed. Arch's
+# openssh has no sshd.socket; systemd's ssh generator only adds local
+# (AF_UNIX/vsock) sockets, which need no port. See the README to turn it on.
 disable sshd.service
-enable sshd.socket
-enable sshd-keygen.service
