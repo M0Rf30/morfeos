@@ -142,6 +142,29 @@ GPG key is imported only by the publish step, after the build. Whoever can
 push to `main` can still read them, so protect that branch; to rotate a secret,
 `gh secret set <NAME> --env release < file`.
 
+Replacing the Secure Boot key breaks every installed machine until it is moved
+over by hand, because the firmware, the TPM and the bootloader all trust the
+old one:
+
+1. On each machine, while it still runs an old-key image: add a recovery key
+   and a TPM2 slot for the new key to every LUKS volume it unlocks with the TPM
+   (root, swap, and any volume in `/etc/crypttab`). Pass `--tpm2-pcrlock=` so
+   the slot isn't tied to a stale `/var/lib/systemd/pcrlock.json`:
+   `systemd-cryptenroll --recovery-key <dev>` and `systemd-cryptenroll
+   --tpm2-device=auto --tpm2-pcrs= --tpm2-pcrlock= --tpm2-public-key=<new
+   tpm2-pcr-public-key.pem> --tpm2-public-key-pcrs=11 <dev>`.
+2. Publish a release signed with the new key and boot it with Secure Boot in
+   Setup Mode. Then replace the bootloader on the ESP, which sysupdate never
+   updates (it only installs UKIs): copy
+   `/usr/lib/systemd/boot/efi/systemd-bootx64.efi.signed` over
+   `/efi/EFI/systemd/systemd-bootx64.efi` and `/efi/EFI/BOOT/BOOTX64.EFI`.
+   Otherwise the firmware refuses the old-key bootloader once the new key is
+   enrolled ("Operating System Loader has no signature").
+3. Enroll the new key in the firmware (PK, KEK and db). Dell firmware refuses
+   PK while in Audit Mode, so leave Audit Mode in the firmware setup first. The
+   certificate the firmware accepted had `basicConstraints=CA:FALSE` and no
+   other extensions.
+
 Updates are signed with the MorfeOS release key, an ed25519 key with
 fingerprint `00F81ADD3C72F2A5CD5C6E04698A9BA7320AF878` (the default of
 `tools/release.sh`). Installed systems trust exactly the keys in
