@@ -1,10 +1,20 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 # Build the image and publish it as a GitHub release for systemd-sysupdate.
+# Every commit to main that touches the image ships to installed systems at
+# their next update (a scheduled run is skipped when nothing changed); the boot
+# test below is the only gate.
 name: release
 
 on:
   push:
     branches: [main]
+    # Documentation-only pushes must not publish a ~2 GiB update.
+    paths-ignore:
+      - "**.md"
+      - TODO
+      - LICENSE
+      - .gitignore
+      - .editorconfig
   schedule:
     - cron: "0 3 * * *"
   workflow_dispatch:
@@ -20,6 +30,13 @@ concurrency:
 
 jobs:
   release:
+    # A workflow_dispatch from another branch runs that branch's workflow file
+    # with the secrets below: only main may build and publish.
+    if: github.ref == 'refs/heads/main'
+    # The release environment only accepts main. Its secrets (MKOSI_KEY,
+    # MKOSI_CRT, RELEASE_GPG_KEY) are environment secrets, so no other job or
+    # branch can read them.
+    environment: release
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     steps:
@@ -30,20 +47,34 @@ jobs:
           sudo docker image prune --all --force
           df -h /
 
+      # gh authenticates with GH_TOKEN: the write token must not stay in
+      # .git/config where anything run by the build could read it.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - uses: systemd/mkosi@9bb5d145c8d8df700c0455c234fa8d51c1fab1ea # v27.1
 
+      # The release GPG key is imported only by the publish step: the build
+      # runs scripts of third-party packages and must not be able to read it.
       - name: Signing keys
         env:
           MKOSI_KEY: ${{ secrets.MKOSI_KEY }}
           MKOSI_CRT: ${{ secrets.MKOSI_CRT }}
-          RELEASE_GPG_KEY: ${{ secrets.RELEASE_GPG_KEY }}
         run: |
           umask 077
           printf '%s\n' "$MKOSI_KEY" > mkosi.key
           printf '%s\n' "$MKOSI_CRT" > mkosi.crt
-          printf '%s\n' "$RELEASE_GPG_KEY" | gpg --batch --import
+
+      # The Arch snapshot in mkosi.conf.d/arch/mkosi.conf only keeps local
+      # builds reproducible. CI builds the newest one so the daily run picks up
+      # Arch updates; packages.txt records them.
+      - name: Arch snapshot
+        run: |
+          snapshot=$(mkosi latest-snapshot)
+          [[ $snapshot =~ ^[0-9]{4}/[0-9]{2}/[0-9]{2}$ ]] || { echo "::error::unexpected snapshot '$snapshot'"; exit 1; }
+          echo "Arch snapshot: $snapshot"
+          echo "SNAPSHOT=$snapshot" >>"$GITHUB_ENV"
 
       # The openSUSE download CDN resets pacman's HTTP/2 streams for large
       # packages from GitHub runners. Fetch home:M0Rf30 packages and their
@@ -69,7 +100,7 @@ jobs:
         run: |
           set -o pipefail
           for attempt in 1 2 3 4; do
-            mkosi -f --package-cache-dir="$HOME/pkgcache" build 2>&1 | tee build.log && exit 0
+            mkosi -f --snapshot="$SNAPSHOT" --package-cache-dir="$HOME/pkgcache" build 2>&1 | tee build.log && exit 0
             grep -q -E 'failed retrieving file|invalid or corrupted package' build.log || exit 1
             echo "::warning::package download failed (attempt $attempt), retrying"
             sleep 60
@@ -84,35 +115,55 @@ jobs:
           sudo chmod 666 /dev/kvm
           efi=$(ls mkosi.output/MorfeOS_*_x86-64.efi)
           version=${efi#mkosi.output/MorfeOS_}
-          timeout 30m mkosi --image-version="${version%_x86-64.efi}" --console=read-only \
+          timeout 30m mkosi --snapshot="$SNAPSHOT" --image-version="${version%_x86-64.efi}" --console=read-only \
             --credential="$PWD/.github/boot-check/systemd.extra-unit.boot-check.service" \
             --kernel-command-line-extra=systemd.wants=boot-check.service \
             vm
 
       # Installed systems download every release (~2 GiB), so a scheduled run
       # publishes only when the packages or the source commit changed.
+      # packages.txt lists name-version-release only, and OBS rebuilds a package
+      # without bumping its release, so it also records a digest of every
+      # package file the build downloaded. The reference is the latest
+      # published release: a run that failed before publishing leaves only a
+      # draft and is retried.
       - name: Compare with the latest release
         id: cmp
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          sed -i "1i commit $GITHUB_SHA" mkosi.output/packages.txt
-          if [[ $GITHUB_EVENT_NAME == schedule ]] &&
-             gh release download --repo "$GITHUB_REPOSITORY" --pattern packages.txt --output - 2>/dev/null |
-             cmp -s - mkosi.output/packages.txt; then
-            echo "::notice::Nothing changed since the latest release, not publishing"
-            echo "skip=true" >>"$GITHUB_OUTPUT"
+          files=$(cd "$HOME/pkgcache/cache/pacman/pkg" && sha256sum -- *.pkg.tar.zst | LC_ALL=C sort -k2 | sha256sum | cut -d' ' -f1)
+          sed -i -e "1i commit $GITHUB_SHA" -e "1i package-files $files" mkosi.output/packages.txt
+          if [[ $GITHUB_EVENT_NAME == schedule ]]; then
+            if gh release download --repo "$GITHUB_REPOSITORY" --pattern packages.txt --output "$RUNNER_TEMP/latest-packages.txt"; then
+              if cmp -s "$RUNNER_TEMP/latest-packages.txt" mkosi.output/packages.txt; then
+                echo "::notice::Nothing changed since the latest release, not publishing"
+                echo "skip=true" >>"$GITHUB_OUTPUT"
+              fi
+            else
+              echo "::warning::Could not download packages.txt of the latest release, publishing"
+            fi
           fi
 
+      # Only now does the release GPG key enter the runner, and the image
+      # signing key leaves it. tools/release.sh checks the manifests against the
+      # keyring of the image and the file names against the sysupdate transfers
+      # before it publishes anything.
       - name: Publish release
         if: steps.cmp.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: tools/release.sh
+          RELEASE_GPG_KEY: ${{ secrets.RELEASE_GPG_KEY }}
+        run: |
+          shred -u mkosi.key
+          printf '%s\n' "$RELEASE_GPG_KEY" | gpg --batch --import
+          tools/release.sh
 
       # Installed systems fetch the rolling "sysupdate" release (kept by
-      # tools/release.sh, never pruned here); keep a week of per-version releases.
+      # tools/release.sh, never pruned here); keep the newest KEEP per-version
+      # releases, more than the rolling release holds so every ChangeLog= link
+      # of an offered version resolves. Drafts left by failed runs go too.
       - name: Prune old releases
         if: steps.cmp.outputs.skip != 'true'
         env:
@@ -120,9 +171,17 @@ jobs:
           KEEP: 7
         run: |
           set -euo pipefail
-          gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --exclude-drafts --json tagName,createdAt \
-            -q "map(select(.tagName != \"sysupdate\")) | sort_by(.createdAt) | reverse | .[$KEEP:][].tagName" |
+          # Versions sort lexically (YYYYMMDD.HHMM); createdAt follows the commit
+          # date and ties between runs of the same commit.
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --exclude-drafts --json tagName \
+            -q "map(select(.tagName != \"sysupdate\")) | sort_by(.tagName) | reverse | .[$KEEP:][].tagName" |
             while read -r tag; do
               echo "Deleting release $tag"
               gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
+            done
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName,isDraft \
+            -q '.[] | select(.isDraft) | .tagName' |
+            while read -r tag; do
+              echo "Deleting draft $tag"
+              gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes
             done
