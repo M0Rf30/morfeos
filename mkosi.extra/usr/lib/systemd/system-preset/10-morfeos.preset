@@ -2,9 +2,9 @@
 
 # PID 1 applies system presets on the first boot only, so a machine installed
 # before a line was added never gets it. Units that must reach installed
-# systems on update (nftables, ntpd-rs, iwd, the sysupdate timer) therefore
-# also ship a static enable link under /usr/lib/systemd/system/<target>.wants;
-# keep the two in step.
+# systems on update (nftables, ntpd-rs, iwd, systemd-oomd, the
+# sysupdate timer) therefore also ship a static enable link under
+# /usr/lib/systemd/system/<target>.wants; keep the two in step.
 
 # Make sure we have networking available.
 enable systemd-networkd.service
@@ -25,6 +25,10 @@ enable nftables.service
 # Time from ntpd-rs over NTS (/etc/ntpd-rs/ntp.toml) instead of timesyncd.
 enable ntpd-rs.service
 disable systemd-timesyncd.service
+
+# Acts on the ManagedOOM settings of -.slice and user@.service. Without this it
+# only starts with the first user session.
+enable systemd-oomd.service
 
 # Not enabled by default in the default systemd preset.
 enable systemd-homed-firstboot.service

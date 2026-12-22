@@ -33,7 +33,9 @@ What it ships:
   distrobox-init would otherwise install on first enter); rootless podman gets
   subordinate IDs for every systemd-homed UID and UIDs 1000-1099 (`/etc/subuid`)
 - mise for per-user command-line tools in the home folder (`mise use -g gh sops
-  jj`), so they stay out of `/usr`
+  jj`), so they stay out of `/usr`. The fish `ls`, `cat`, `top` and `htop`
+  use eza, bat and btop when installed: `mise use -g bat btop dust eza sd xh
+  aqua:dalance/procs`
 - Flathub, FlatPark, m0rf30 and ArtCraft flatpak remotes, added to each user's
   installation only (`mkosi.profiles/flatpak`, which also removes the flatpak
   package's own system Flathub remote), so `flatpak install` never lands on

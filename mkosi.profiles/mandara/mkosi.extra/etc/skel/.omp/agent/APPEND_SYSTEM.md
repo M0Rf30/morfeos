@@ -7,7 +7,7 @@ This machine runs MorfeOS (`/etc/os-release`: `ID_LIKE=morfeos-arch`), an image-
 - A system-level change goes into the image repo (package list, `mkosi.extra/`, tmpfiles, presets) and needs a rebuild. Never hand-patch the host for it.
 - There is no `sudo`. Use `run0` for privileged commands.
 - `/tmp` is an 8G tmpfs with a user quota. Put large builds and caches under `~/.cache` or the project directory.
-- coreutils are uutils (Rust). The GNU binaries are in `/usr/lib/morfeos/gnu/` for comparing behaviour. Other image tools include rg, fd, bat, eza, sd, dust, procs, xh, zoxide, fzf, podman, distrobox, mise, python3 (no pip), and wl-clipboard.
+- coreutils are uutils (Rust). The GNU binaries are in `/usr/lib/morfeos/gnu/` for comparing behaviour. Other image tools include rg, fd, zoxide, fzf, podman, distrobox, mise, python3 (no pip), and wl-clipboard.
 
 ## Where tools come from (in this order)
 1. **mise**: all per-user CLI tools and language runtimes. They install into the home folder and never touch `/usr`.

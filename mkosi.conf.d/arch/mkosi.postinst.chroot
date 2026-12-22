@@ -19,5 +19,9 @@ for uid in $(seq 1000 1099) $(seq 60001 60513); do
 done >/usr/share/factory/etc/subuid
 cp /usr/share/factory/etc/subuid /usr/share/factory/etc/subgid
 
+# C library docs: the host has no compiler. Removed here rather than with
+# RemoveFiles=, which runs too late to keep them out of the index below.
+rm -rf /usr/share/man/man3* /usr/share/man/*/man3*
+
 # mandoc's apropos/whatis index; /usr is read-only on the installed system.
 makewhatis /usr/share/man
