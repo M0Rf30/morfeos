@@ -2,6 +2,21 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 set -e
 
+# UEFI firmware updates: with Secure Boot on, fwupd only installs its EFI
+# binary from fwupdx64.efi.signed, which Arch doesn't ship, and starts it
+# through shim unless told otherwise. MorfeOS has no shim: sign the binary with
+# the image's own Secure Boot key, which the firmware trusts directly.
+printf '\n[uefi_capsule]\nDisableShimForSecureBoot=true\n' >>"$BUILDROOT/etc/fwupd/fwupd.conf"
+if [ "$(jq -r .SecureBootKeySource.Type "$MKOSI_CONFIG")" = file ]; then
+    fwupd_efi="$BUILDROOT/usr/lib/fwupd/efi/fwupdx64.efi"
+    /usr/lib/systemd/systemd-sbsign sign \
+        --private-key="$SRCDIR/mkosi.key" --certificate="$SRCDIR/mkosi.crt" \
+        --output="$fwupd_efi.signed" "$fwupd_efi"
+else
+    # mkosi doesn't pass the smartcard on to scripts.
+    echo "Secure Boot key is not a file: fwupd's EFI binary stays unsigned, UEFI firmware updates won't work" >&2
+fi
+
 # Capture the entirety of /etc in /usr/share/factory/etc so we can use
 # systemd-tmpfiles to symlink individual directories from it to /etc.
 mkdir -p "$BUILDROOT/usr/share/factory/"

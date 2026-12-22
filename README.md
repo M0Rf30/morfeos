@@ -196,6 +196,10 @@ VerityKey=pkcs11:object=Private key 1;type=private
 VerityKeySource=provider:pkcs11
 ```
 
+The same key signs fwupd's EFI binary, which UEFI firmware (BIOS) updates need
+with Secure Boot on. That step only works with a key file: images built with a
+smartcard key can't install UEFI firmware updates.
+
 ## Installation
 
 Before installing, put Secure Boot in *setup mode* in the firmware
