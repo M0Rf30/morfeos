@@ -15,7 +15,7 @@ What it ships:
   greeter on greetd
 - Rust-first apps, no GTK/Qt toolkit stack: skwir, oo7 (Secret Service),
   [xdg-desktop-portal-gpui](https://github.com/M0Rf30/xdg-desktop-portal-gpui)
-  (portal dialogs, notifications, screen capture), kitty. skwir is also the
+  (portal dialogs, notifications, screen capture), tern. skwir is also the
   portal file chooser
 - kmscon on the text consoles
 - fish with the Tide prompt as the default user shell
@@ -61,7 +61,7 @@ Images are versioned by UTC build time (`YYYYMMDD.HHMM`, see `mkosi.version`).
 To boot an existing build again, pin its version:
 `mkosi --image-version=<version> vm`.
 
-aulos, mandara, skwir and rayfish come from the
+aulos, mandara, skwir, tern and rayfish come from the
 [home:M0Rf30](https://build.opensuse.org/project/show/home:M0Rf30) OBS repository,
 built from [M0Rf30/PKGBUILD](https://github.com/M0Rf30/PKGBUILD).
 

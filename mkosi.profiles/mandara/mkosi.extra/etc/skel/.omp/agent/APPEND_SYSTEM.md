@@ -24,5 +24,5 @@ This machine runs MorfeOS (`/etc/os-release`: `ID_LIKE=morfeos-arch`), an image-
 
 ## Desktop and session
 - Wayland only: the niri compositor with the Mandara shell. There is no X server and no Xwayland, so X11-only tools (xdotool, xclip, xrandr) will not work. Use wl-clipboard and niri msg.
-- The terminal is kitty and the user shell is fish (the agent's bash tool is still bash). Secrets go through oo7 (Secret Service). `SSH_AUTH_SOCK` is `$XDG_RUNTIME_DIR/ssh-agent.socket`.
+- The terminal is Tern (`tern`) and the user shell is fish (the agent's bash tool is still bash). Secrets go through oo7 (Secret Service). `SSH_AUTH_SOCK` is `$XDG_RUNTIME_DIR/ssh-agent.socket`.
 - The home directory is managed by systemd-homed. Time sync is ntpd-rs with NTS. Networking is NetworkManager with iwd plus systemd-resolved. The firewall is nftables. The kernel is linux-cachyos.

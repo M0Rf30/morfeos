@@ -1,3 +1,0 @@
-os_window_state maximized
-layout splits:split_axis=horizontal
-launch --cwd=current

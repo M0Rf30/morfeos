@@ -82,11 +82,11 @@ home=$(mktemp -d)
 mkdir -p "$home/.config/niri"
 # swaylock isn't installed: Mandara has its own lock screen. orca (the screen
 # reader the default config binds) isn't either, so that bind is commented out.
-sed -e 's|"Open a Terminal: alacritty" { spawn "alacritty"; }|"Open a Terminal: kitty" { spawn "kitty"; }|' \
+sed -e 's|"Open a Terminal: alacritty" { spawn "alacritty"; }|"Open a Terminal: tern" { spawn "tern"; }|' \
     -e 's|"Lock the Screen: swaylock" { spawn "swaylock"; }|"Lock the Screen: mandara" { spawn "mandara" "lock"; }|' \
     -e 's|^\(\s*\)\(Super+Alt+S .*orca.*\)$|\1// \2|' \
     /usr/share/doc/niri/default-config.kdl >"$home/.config/niri/config.kdl"
-grep --quiet 'spawn "kitty"' "$home/.config/niri/config.kdl"
+grep --quiet 'spawn "tern"' "$home/.config/niri/config.kdl"
 grep --quiet 'spawn "mandara" "lock"' "$home/.config/niri/config.kdl"
 grep --quiet '^\s*// Super+Alt+S .*orca' "$home/.config/niri/config.kdl"
 if grep --quiet 'spawn "swaylock"' "$home/.config/niri/config.kdl"; then exit 1; fi
@@ -113,11 +113,11 @@ rm -rf "$home"
 # Only the keys that differ from Mandara's defaults; it fills in the rest.
 cat >/etc/skel/.config/mandara/config.toml <<'EOF'
 [apps]
-terminal = "kitty"
+terminal = "tern"
 file_manager = "skwir"
 
 [dock]
-pinned = ["@launcher", "org.skwir.skwir", "kitty", "dev.zed.Zed", "io.github.m0rf30.aulos"]
+pinned = ["@launcher", "org.skwir.skwir", "so.stencil.tern", "dev.zed.Zed", "io.github.m0rf30.aulos"]
 
 [wallpaper]
 directory = "/usr/share/backgrounds/archlinux"
