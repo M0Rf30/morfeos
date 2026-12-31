@@ -83,21 +83,26 @@ jobs:
       # packages from GitHub runners. Fetch home:M0Rf30 packages and their
       # signatures over HTTP/1.1 into the package cache first; pacman still
       # verifies them and skips the download.
+      # OBS rebuilds packages without bumping their release, and the CDN may
+      # keep serving the old file under the same name: the checksum in the query
+      # string gives every rebuild its own CDN cache entry.
       - name: Prefetch home:M0Rf30 packages
         run: |
           set -euo pipefail
           repo=https://downloadcontentcdn.opensuse.org/repositories/home:/M0Rf30/Arch/x86_64
           cache=$HOME/pkgcache/cache/pacman/pkg
           mkdir -p "$cache"
-          # The CDN refuses directory listings; the main host lists the same repo.
-          curl -fsSL --http1.1 --retry 5 https://download.opensuse.org/repositories/home:/M0Rf30/Arch/x86_64/ |
-            grep -o 'href="[^"]*\.pkg\.tar\.zst"' | sed 's/^href="\(\.\/\)\?//;s/"$//' |
-            grep -v -E -- '-(debug|headers)-' | sort -u |
-            while read -r pkg; do
-              for f in "$pkg" "$pkg.sig"; do
-                curl -fsSL --http1.1 --retry 8 --retry-all-errors -o "$cache/$f" "$repo/$f"
-              done
-            done
+          fetch() { curl -fsSL --http1.1 --retry 8 --retry-all-errors -o "$1" "$2"; }
+          fetch "$RUNNER_TEMP/repo.db" "$repo/home_M0Rf30_Arch.db?$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          tar -xOf "$RUNNER_TEMP/repo.db" --wildcards '*/desc' |
+            awk '$0 == "%FILENAME%" { getline name } $0 == "%SHA256SUM%" { getline sum; print sum, name }' |
+            grep -v -E -- '-(debug|headers)-' >"$RUNNER_TEMP/repo.sums"
+          while read -r sum pkg; do
+            fetch "$cache/$pkg" "$repo/$pkg?$sum"
+            fetch "$cache/$pkg.sig" "$repo/$pkg.sig?$sum"
+            echo "$sum  $cache/$pkg" | sha256sum --check --quiet ||
+              { echo "::error::$pkg does not match the repository database"; exit 1; }
+          done <"$RUNNER_TEMP/repo.sums"
 
       - name: Build image
         run: |
