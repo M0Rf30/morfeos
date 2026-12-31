@@ -84,25 +84,37 @@ jobs:
       # signatures over HTTP/1.1 into the package cache first; pacman still
       # verifies them and skips the download.
       # OBS rebuilds packages without bumping their release, and the CDN may
-      # keep serving the old file under the same name: the checksum in the query
-      # string gives every rebuild its own CDN cache entry.
+      # keep serving the old file under the same name. A file that doesn't match
+      # the repository database is fetched again with its checksum in the query
+      # string, which bypasses the cached copy; doing that for every file would
+      # be slow. The signatures come from the database.
       - name: Prefetch home:M0Rf30 packages
         run: |
           set -euo pipefail
           repo=https://downloadcontentcdn.opensuse.org/repositories/home:/M0Rf30/Arch/x86_64
           cache=$HOME/pkgcache/cache/pacman/pkg
           mkdir -p "$cache"
-          fetch() { curl -fsSL --http1.1 --retry 8 --retry-all-errors -o "$1" "$2"; }
+          fetch() {
+            curl -fsSL --http1.1 --retry 8 --retry-all-errors --speed-limit 1000 --speed-time 30 -o "$1" "$2"
+          }
+          matches() { echo "$1  $2" | sha256sum --check --status; }
           fetch "$RUNNER_TEMP/repo.db" "$repo/home_M0Rf30_Arch.db?$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           tar -xOf "$RUNNER_TEMP/repo.db" --wildcards '*/desc' |
-            awk '$0 == "%FILENAME%" { getline name } $0 == "%SHA256SUM%" { getline sum; print sum, name }' |
-            grep -v -E -- '-(debug|headers)-' >"$RUNNER_TEMP/repo.sums"
-          while read -r sum pkg; do
-            fetch "$cache/$pkg" "$repo/$pkg?$sum"
-            fetch "$cache/$pkg.sig" "$repo/$pkg.sig?$sum"
-            echo "$sum  $cache/$pkg" | sha256sum --check --quiet ||
-              { echo "::error::$pkg does not match the repository database"; exit 1; }
-          done <"$RUNNER_TEMP/repo.sums"
+            awk '$0 == "%FILENAME%" { getline name; sum = sig = "" }
+                 $0 == "%SHA256SUM%" { getline sum }
+                 $0 == "%PGPSIG%" { getline sig }
+                 sum != "" && sig != "" { print name, sum, sig; sum = sig = "" }' |
+            grep -v -E -- '-(debug|headers)-' >"$RUNNER_TEMP/repo.list"
+          while read -r pkg sum sig; do
+            fetch "$cache/$pkg" "$repo/$pkg"
+            if ! matches "$sum" "$cache/$pkg"; then
+              echo "::notice::the CDN served an outdated $pkg, bypassing its cache"
+              fetch "$cache/$pkg" "$repo/$pkg?$sum"
+              matches "$sum" "$cache/$pkg" ||
+                { echo "::error::$pkg does not match the repository database"; exit 1; }
+            fi
+            base64 -d <<<"$sig" >"$cache/$pkg.sig"
+          done <"$RUNNER_TEMP/repo.list"
 
       - name: Build image
         run: |
